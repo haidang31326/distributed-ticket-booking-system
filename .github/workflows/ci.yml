@@ -21,7 +21,7 @@ jobs:
           - apigateway
           - bookingservice
           - orderservice
-          - version-1/microservices
+          - inventoryservice
 
     steps:
       - name: Checkout
@@ -51,5 +51,4 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate compose config
-        working-directory: version-1/microservices
         run: docker compose config

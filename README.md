@@ -97,7 +97,7 @@ flowchart TD
 From the project root directory:
 
 ```bash
-cd version-1/microservices
+cd inventoryservice
 docker compose up --build
 ```
 
@@ -115,7 +115,7 @@ All 3 phases feature dedicated automated tests running in isolated H2 test profi
 
 ```bash
 # 1. Test Phase 1 (Optimistic Locking & Anti-Overselling)
-cd version-1/microservices
+cd inventoryservice
 ./mvnw test -Dtest=InventoryConcurrencyTest
 
 # 2. Test Phase 2 (Transactional Outbox & Circuit Breaker)

@@ -5,7 +5,7 @@ $services = @(
     "apigateway",
     "bookingservice",
     "orderservice",
-    "version-1\microservices"
+    "inventoryservice"
 )
 
 foreach ($service in $services) {

@@ -1,7 +1,7 @@
 package com.example.orderservice.service;
 
 import com.example.bookingservice.event.BookingEvent;
-import com.example.orderservice.Response.OrderResponse;
+import com.example.orderservice.response.OrderResponse;
 import com.example.orderservice.client.InventoryServiceClient;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.repository.OrderRepository;
