@@ -4,6 +4,7 @@ import com.example.bookingservice.client.InventoryServiceClient;
 import com.example.bookingservice.entity.Customer;
 import com.example.bookingservice.entity.OutboxEvent;
 import com.example.bookingservice.event.BookingEvent;
+import com.example.bookingservice.exception.InventoryServiceUnavailableException;
 import com.example.bookingservice.repository.CustomerRepository;
 import com.example.bookingservice.repository.OutboxRepository;
 import com.example.bookingservice.request.BookingRequest;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;
@@ -24,6 +26,7 @@ import java.util.concurrent.CompletableFuture;
 
 import org.springframework.test.context.TestPropertySource;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
@@ -105,12 +108,10 @@ class OutboxAndCircuitBreakerTest {
     @DisplayName("Phase 2 Test: Circuit Breaker Fallback khi Inventory Service gặp sự cố")
     void testInventoryCircuitBreakerFallback() {
         InventoryServiceClient client = new InventoryServiceClient();
-        InventoryResponse fallbackResponse = client.fallbackGetInventory(999L, new RuntimeException("Service Unavailable"));
 
         System.out.println("\n---> LOG: Kích hoạt Circuit Breaker Fallback cho eventId 999L");
-        System.out.println("LOG: Thông báo Fallback: " + fallbackResponse.getEvent());
 
-        Assertions.assertEquals("Inventory Service maintenance mode (Fallback)", fallbackResponse.getEvent());
-        Assertions.assertEquals(0L, fallbackResponse.getLeftCapacity());
+
+        assertThrows(InventoryServiceUnavailableException.class,() -> client.fallbackGetInventory(999L, new RuntimeException("Service Unavailable")));
     }
 }

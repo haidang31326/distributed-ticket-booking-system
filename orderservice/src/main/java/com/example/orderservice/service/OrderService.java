@@ -1,6 +1,7 @@
 package com.example.orderservice.service;
 
 import com.example.bookingservice.event.BookingEvent;
+import com.example.orderservice.exception.OrderNotFoundException;
 import com.example.orderservice.response.OrderResponse;
 import com.example.orderservice.client.InventoryServiceClient;
 import com.example.orderservice.entity.Order;
@@ -8,6 +9,8 @@ import com.example.orderservice.repository.OrderRepository;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
@@ -26,8 +29,11 @@ public class OrderService {
         this.inventoryServiceClient = inventoryServiceClient;
     }
 
+
+    @Transactional
     @KafkaListener(topics = "booking", groupId = "order-service")
     public void orderEvent(BookingEvent bookingevent) {
+
         log.info("Received Order Event: {}", bookingevent);
 
         // Idempotent Consumer Pattern: Ignore duplicate event processing
@@ -41,7 +47,10 @@ public class OrderService {
 
         Order order = createOrder(bookingevent);
         orderRepository.saveAndFlush(order);
-        inventoryServiceClient.updateEventCapacity(bookingevent.getEventId(), bookingevent.getTicketCount());
+        ResponseEntity<Void> res = inventoryServiceClient.updateEventCapacity(bookingevent.getEventId(), bookingevent.getTicketCount());
+        if(res == null || !res.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("Failed to update");
+        }
         log.info("Inventory updated for eventId {} after booking {} tickets", order.getEventId(), order.getTicketCount());
     }
 
@@ -67,24 +76,29 @@ public class OrderService {
                 .build()).toList(
         );
     }
-
+    @Transactional
     public void cancelOrder(Long orderId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+        Order order = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
         Long eventId = order.getEventId();
         Long ticketCount = order.getTicketCount();
-        
+        if("PAID".equals(order.getStatus())) {
+            throw new IllegalStateException();
+        }
         orderRepository.delete(order);
-        inventoryServiceClient.restoreEventCapacity(eventId, ticketCount);
+        ResponseEntity<Void> res = inventoryServiceClient.restoreEventCapacity(eventId, ticketCount);
+        if(res == null || !res.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("restore inventory for eventId" + eventId);
+        }
         log.info("Canceled order {} and restored {} tickets for eventId {}", orderId, ticketCount, eventId);
     }
     @Transactional
     public void markOrderAsPaid(Long orderId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+        Order order = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
 
         order.setStatus("PAID");
         orderRepository.save(order);
     }
     public Order getOrderById(Long orderId) {
-        return orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+        return orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
     }
 }

@@ -34,4 +34,13 @@ public class GlobalExceptionHandler {
         ErrorResponse err = new ErrorResponse(message, HttpStatus.BAD_REQUEST.value());
         return new ResponseEntity<>(err, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(InventoryServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleInventoryServiceUnavailableException(InventoryServiceUnavailableException e) {
+        ErrorResponse err = new ErrorResponse(
+                e.getMessage(),
+                HttpStatus.SERVICE_UNAVAILABLE.value()
+        );
+        return new ResponseEntity<>(err, HttpStatus.SERVICE_UNAVAILABLE);
+    }
 }

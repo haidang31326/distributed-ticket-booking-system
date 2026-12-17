@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;
@@ -51,6 +52,8 @@ class IdempotentOrderServiceTest {
 
         // 1. First event processing: Order created
         System.out.println("\n---> LOG: Lần 1 - Nhận BookingEvent từ Kafka");
+        Mockito.when(inventoryServiceClient.updateEventCapacity(500L, 2L))
+                .thenReturn(ResponseEntity.ok().build());
         orderService.orderEvent(event);
 
         List<Order> ordersAfterFirst = orderRepository.findAllByCustomerId(1001L);

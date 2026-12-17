@@ -1,5 +1,6 @@
 package com.example.bookingservice.client;
 
+import com.example.bookingservice.exception.InventoryServiceUnavailableException;
 import com.example.bookingservice.response.InventoryResponse;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.extern.slf4j.Slf4j;
@@ -24,11 +25,6 @@ public class InventoryServiceClient {
 
     public InventoryResponse fallbackGetInventory(Long eventId, Throwable throwable) {
         log.warn("Circuit Breaker OPEN: Inventory Service unavailable for eventId {}. Reason: {}", eventId, throwable.getMessage());
-        return InventoryResponse.builder()
-                .eventId(eventId)
-                .event("Inventory Service maintenance mode (Fallback)")
-                .leftCapacity(0L)
-                .ticketPrice(BigDecimal.ZERO)
-                .build();
+        throw new InventoryServiceUnavailableException(throwable.getMessage(),throwable);
     }
 }

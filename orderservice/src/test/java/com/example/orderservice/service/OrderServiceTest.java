@@ -6,11 +6,13 @@ import com.example.orderservice.entity.Order;
 import com.example.orderservice.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,6 +27,10 @@ class OrderServiceTest {
         orderRepository = mock(OrderRepository.class);
         inventoryServiceClient = mock(InventoryServiceClient.class);
         orderService = new OrderService(orderRepository, inventoryServiceClient);
+        when(inventoryServiceClient.updateEventCapacity(anyLong(), anyLong()))
+                .thenReturn(ResponseEntity.ok().build());
+        when(inventoryServiceClient.restoreEventCapacity(anyLong(), anyLong()))
+                .thenReturn(ResponseEntity.ok().build());
     }
 
     @Test

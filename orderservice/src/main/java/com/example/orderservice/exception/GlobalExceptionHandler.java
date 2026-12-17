@@ -28,4 +28,21 @@ public class GlobalExceptionHandler {
         body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> handleOrderNotFoundException(OrderNotFoundException ex) {
+        Map<String,Object> body = new HashMap<>();
+        body.put("error","Order Not Found Error");
+        body.put("message",ex.getMessage());
+        body.put("status",HttpStatus.NOT_FOUND.value());
+
+        return new ResponseEntity<>(body,HttpStatus.NOT_FOUND);
+    }
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String,Object>> handleIllegalState(IllegalStateException ex) {
+        Map<String,Object> body = new HashMap<>();
+        body.put("error","Illegal State");
+        body.put("message",ex.getMessage());
+        body.put("status",HttpStatus.BAD_REQUEST.value());
+        return new ResponseEntity<>(body,HttpStatus.BAD_REQUEST);
+    }
 }
