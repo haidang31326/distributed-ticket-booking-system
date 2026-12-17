@@ -3,6 +3,7 @@ package com.example.bookingservice;
 import com.example.bookingservice.client.InventoryServiceClient;
 import com.example.bookingservice.entity.Customer;
 import com.example.bookingservice.entity.OutboxEvent;
+import com.example.bookingservice.event.BookingEvent;
 import com.example.bookingservice.repository.CustomerRepository;
 import com.example.bookingservice.repository.OutboxRepository;
 import com.example.bookingservice.request.BookingRequest;
@@ -19,8 +20,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import org.springframework.test.context.TestPropertySource;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -81,7 +86,7 @@ class OutboxAndCircuitBreakerTest {
         System.out.println("\n---> LOG: Số bản ghi Outbox PENDING vừa lưu trong DB: " + pendingEvents.size());
         Assertions.assertEquals(1, pendingEvents.size());
 
-        // 5. Trigger Scheduled Outbox Worker
+        Mockito.when(bookingEventKafkaTemplate.send(anyString(),anyString(),any(BookingEvent.class))).thenReturn(CompletableFuture.completedFuture(null));
         bookingService.processOutboxEvents();
 
         List<OutboxEvent> remainingPending = outboxRepository.findByStatus("PENDING");

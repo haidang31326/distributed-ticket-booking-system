@@ -2,6 +2,7 @@ package com.example.bookingservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.PartitionKey;
 
 import java.time.LocalDateTime;
 
@@ -19,7 +20,6 @@ public class OutboxEvent {
 
     @Column(nullable = false)
     private String aggregateType; // BOOKING
-
     @Column(nullable = false)
     private Long aggregateId; // EventId or UserId
 

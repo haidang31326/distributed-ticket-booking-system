@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
@@ -87,7 +88,7 @@ public class BookingService {
     @Scheduled(fixedRate = 5000)
     @Transactional
     public void processOutboxEvents() {
-        List<OutboxEvent> pendingEvents = outboxRepository.findByStatus("PENDING");
+        List<OutboxEvent> pendingEvents = outboxRepository.findTop50ByStatusOrderByCreatedAtAsc("PENDING");
         if (pendingEvents.isEmpty()) {
             return;
         }
@@ -96,7 +97,7 @@ public class BookingService {
         for (OutboxEvent outbox : pendingEvents) {
             try {
                 BookingEvent event = objectMapper.readValue(outbox.getPayload(), BookingEvent.class);
-                bookingEventKafkaTemplate.send("booking", event);
+                bookingEventKafkaTemplate.send("booking", String.valueOf(outbox.getAggregateId()), event).get(5, TimeUnit.SECONDS);
 
                 outbox.setStatus("PROCESSED");
                 outboxRepository.save(outbox);

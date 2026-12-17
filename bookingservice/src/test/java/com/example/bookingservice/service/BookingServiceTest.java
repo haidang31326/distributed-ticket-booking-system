@@ -2,19 +2,23 @@ package com.example.bookingservice.service;
 
 import com.example.bookingservice.client.InventoryServiceClient;
 import com.example.bookingservice.entity.Customer;
+import com.example.bookingservice.entity.OutboxEvent;
 import com.example.bookingservice.event.BookingEvent;
 import com.example.bookingservice.exception.NotEnoughInventoryException;
 import com.example.bookingservice.exception.UserNotFoundException;
 import com.example.bookingservice.repository.CustomerRepository;
+import com.example.bookingservice.repository.OutboxRepository;
 import com.example.bookingservice.request.BookingRequest;
 import com.example.bookingservice.response.BookingResponse;
 import com.example.bookingservice.response.InventoryResponse;
 import com.example.bookingservice.response.VenueResponse;
 import com.example.bookingservice.service.BookingService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 
@@ -39,7 +43,8 @@ public class BookingServiceTest {
     private OutboxRepository outboxRepository;
     @InjectMocks
     private BookingService bookingService;
-
+    @Spy
+    private ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
     void testCreateBooking_Success() {
@@ -78,7 +83,7 @@ public class BookingServiceTest {
         assertEquals(2, response.getTicketCount());
         assertEquals(new BigDecimal("200.00"), response.getTotalPrice());
 
-       verify(outboxRepository,time(1)).save(any(OutboxEvent.class));
+       verify(outboxRepository,times(1)).save(any(OutboxEvent.class));
     }
 
 

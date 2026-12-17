@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface OutboxRepository extends JpaRepository<OutboxEvent, Long> {
     List<OutboxEvent> findByStatus(String status);
+    List<OutboxEvent> findTop50ByStatusOrderByCreatedAtAsc(String status);
 }
