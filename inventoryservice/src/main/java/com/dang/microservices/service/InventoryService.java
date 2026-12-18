@@ -2,7 +2,6 @@ package com.dang.microservices.service;
 
 import com.dang.microservices.repository.EventRepository;
 import com.dang.microservices.repository.VenueRepository;
-import com.dang.microservices.controller.InventoryController;
 import com.dang.microservices.entity.Event;
 import com.dang.microservices.entity.Venue;
 import com.dang.microservices.exception.EventNotFoundException;
@@ -41,7 +40,7 @@ public class InventoryService {
     }
 
     public VenueInventoryResponse getVenueById(Long venueId) {
-        final Venue venue = venueRepository.findById(venueId).orElseThrow();
+        final Venue venue = venueRepository.findById(venueId).orElseThrow(() -> new VenueNotFoundException("Venue with id " + venueId + " not found"));
 
         return VenueInventoryResponse.builder()
                 .venueId(venue.getId())
@@ -70,6 +69,7 @@ public class InventoryService {
         eventRepository.saveAndFlush(event);
         log.info("Updated event capacity for eventId {}: new capacity is {}", eventId, event.getLeftCapacity());
     }
+    @Transactional
     public VenueInventoryResponse createVenue(Venue venue) {
         final Venue savedVenue = venueRepository.save(venue);
         return VenueInventoryResponse.builder()
@@ -79,6 +79,7 @@ public class InventoryService {
                 .build();
 
     }
+    @Transactional
     public EventInventoryResponse createEvent(Event event, Long venueId ) {
         Venue venue = venueRepository.findById(venueId)
             .orElseThrow(() -> new VenueNotFoundException("Venue with id " + venueId + " not found"));
@@ -93,7 +94,7 @@ public class InventoryService {
                 .ticketPrice(savedEvent.getPrice())
                 .build();
     }
-
+    @Transactional
     public EventInventoryResponse updateEvent(Long eventId, Event updatedEvent) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new EventNotFoundException("Event with id " + eventId + " not found"));
@@ -111,7 +112,7 @@ public class InventoryService {
                 .ticketPrice(savedEvent.getPrice())
                 .build();
     }
-
+    @Transactional
     public void deleteEvent(Long eventId) {
         if (!eventRepository.existsById(eventId)) {
             throw new EventNotFoundException("Event with id " + eventId + " not found");
