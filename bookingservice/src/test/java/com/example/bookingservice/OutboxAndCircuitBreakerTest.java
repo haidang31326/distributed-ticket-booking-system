@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.web.client.RestClient;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -107,7 +108,7 @@ class OutboxAndCircuitBreakerTest {
     @Test
     @DisplayName("Phase 2 Test: Circuit Breaker Fallback khi Inventory Service gặp sự cố")
     void testInventoryCircuitBreakerFallback() {
-        InventoryServiceClient client = new InventoryServiceClient();
+        InventoryServiceClient client = new InventoryServiceClient(RestClient.create());
 
         System.out.println("\n---> LOG: Kích hoạt Circuit Breaker Fallback cho eventId 999L");
 

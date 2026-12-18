@@ -35,6 +35,8 @@ public class InventoryService {
                 .event(event.getName())
                 .capacity(event.getLeftCapacity())
                 .venue(event.getVenue())
+                .ticketPrice(event.getPrice())
+                .eventId(event.getId())
                 .build()).collect(Collectors.toList());
     }
 
