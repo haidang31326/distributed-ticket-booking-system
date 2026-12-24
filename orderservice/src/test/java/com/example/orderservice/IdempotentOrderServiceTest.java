@@ -46,6 +46,14 @@ class IdempotentOrderServiceTest {
         BookingEvent event = BookingEvent.builder()
                 .userId(1001L)
                 .eventId(500L)
+                .eventUuid("test-123-123")
+                .ticketCount(2L)
+                .totalPrice(new BigDecimal("400000"))
+                .build();
+        BookingEvent event1 = BookingEvent.builder()
+                .userId(1001L)
+                .eventId(500L)
+                .eventUuid("test-123-123-123-123")
                 .ticketCount(2L)
                 .totalPrice(new BigDecimal("400000"))
                 .build();
@@ -55,15 +63,15 @@ class IdempotentOrderServiceTest {
         Mockito.when(inventoryServiceClient.updateEventCapacity(500L, 2L))
                 .thenReturn(ResponseEntity.ok().build());
         orderService.orderEvent(event);
-
+        orderService.orderEvent(event1);
         List<Order> ordersAfterFirst = orderRepository.findAllByCustomerId(1001L);
         System.out.println("LOG: Số đơn hàng sau lần 1: " + ordersAfterFirst.size());
-        Assertions.assertEquals(1, ordersAfterFirst.size());
+        Assertions.assertEquals(2, ordersAfterFirst.size());
 
         // 2. Second duplicate event processing: Should be SKIPPED by Idempotent Consumer
         System.out.println("\n---> LOG: Lần 2 (Spam / Lặp tin nhắn) - Nhận lại BookingEvent trùng từ Kafka");
         orderService.orderEvent(event);
-
+        orderService.orderEvent(event1);
         List<Order> ordersAfterSecond = orderRepository.findAllByCustomerId(1001L);
         System.out.println("LOG: Số đơn hàng sau lần 2: " + ordersAfterSecond.size());
 
@@ -72,6 +80,6 @@ class IdempotentOrderServiceTest {
         System.out.println("RESULT: Tin nhắn lặp 2 đã bị bỏ qua, không bị nhân đôi đơn hàng!");
         System.out.println("==========================================\n");
 
-        Assertions.assertEquals(1, ordersAfterSecond.size(), "Idempotent Consumer phải bỏ qua tin nhắn bị lặp!");
+        Assertions.assertEquals(2, ordersAfterSecond.size(), "Idempotent Consumer phải bỏ qua tin nhắn bị lặp!");
     }
 }

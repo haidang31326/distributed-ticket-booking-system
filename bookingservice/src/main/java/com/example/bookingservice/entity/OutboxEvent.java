@@ -30,6 +30,10 @@ public class OutboxEvent {
     private String status; // PENDING, PROCESSED, FAILED
 
     private LocalDateTime createdAt;
+    @Column(name = "retry_count",nullable = false)
+    @Builder.Default
+    private int retry_count =0;
+
 
     @PrePersist
     public void prePersist() {

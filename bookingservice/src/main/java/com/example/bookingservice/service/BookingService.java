@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -32,6 +33,7 @@ public class BookingService {
     private final KafkaTemplate<String, BookingEvent> bookingEventKafkaTemplate;
     private final OutboxRepository outboxRepository;
     private final ObjectMapper objectMapper;
+    private static final int MAX_RETRIES = 5;
 
     @Autowired
     public BookingService(CustomerRepository customerRepository,
@@ -104,6 +106,12 @@ public class BookingService {
                 log.info("Successfully published Outbox Event #{} to Kafka topic 'booking'", outbox.getId());
             } catch (Exception e) {
                 log.error("Failed to process Outbox Event #{}", outbox.getId(), e);
+                int retry = outbox.getRetry_count()+1;
+                outbox.setRetry_count(retry);
+                if(retry >= MAX_RETRIES) {
+                    outbox.setStatus("FAILED");
+                }
+                outboxRepository.save(outbox);
             }
         }
     }
@@ -111,6 +119,7 @@ public class BookingService {
     private BookingEvent createBookingEvent(BookingRequest bookingRequest, Customer customer, InventoryResponse inventoryResponse) {
         return BookingEvent.builder()
                 .eventId(bookingRequest.getEventId())
+                .eventUuid(UUID.randomUUID().toString())
                 .userId(bookingRequest.getUserId())
                 .ticketCount(bookingRequest.getTicketCount())
                 .totalPrice(inventoryResponse.getTicketPrice().multiply(BigDecimal.valueOf(bookingRequest.getTicketCount())))

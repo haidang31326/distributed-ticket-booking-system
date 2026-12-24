@@ -39,4 +39,8 @@ public class Order {
     @Builder.Default
     @Column(name = "status")
     private String status = "PENDING";
+
+    @Column(name = "event_uuid", unique = true)
+    private String eventUuid;
+
 }

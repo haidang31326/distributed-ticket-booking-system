@@ -11,7 +11,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.kafka.annotation.DltHandler;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.annotation.RetryableTopic;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,8 +23,8 @@ import java.util.List;
 @Slf4j
 @Service
 public class OrderService {
-    private OrderRepository orderRepository;
-    private InventoryServiceClient inventoryServiceClient;
+    private final OrderRepository orderRepository;
+    private final InventoryServiceClient inventoryServiceClient;
 
     @Autowired
     public OrderService(OrderRepository orderRepository
@@ -32,16 +36,20 @@ public class OrderService {
 
     @Transactional
     @KafkaListener(topics = "booking", groupId = "order-service")
+    @RetryableTopic(
+            attempts = "4",
+            backoff = @Backoff(delay = 2000, multiplier = 2.0),
+            dltTopicSuffix = ".DLT"
+    )
     public void orderEvent(BookingEvent bookingevent) {
 
         log.info("Received Order Event: {}", bookingevent);
 
         // Idempotent Consumer Pattern: Ignore duplicate event processing
-        boolean isDuplicate = orderRepository.existsByCustomerIdAndEventIdAndStatus(
-                bookingevent.getUserId(), bookingevent.getEventId(), "PENDING");
+        boolean isDuplicate = bookingevent.getEventUuid() != null && orderRepository.existsByEventUuid(bookingevent.getEventUuid());
         if (isDuplicate) {
-            log.warn("Idempotent Consumer: Duplicate BookingEvent detected for userId {} and eventId {}. Skipping duplicate order!",
-                    bookingevent.getUserId(), bookingevent.getEventId());
+            log.warn("Idempotent Consumer: Duplicate BookingEvent detected with eventUuid {}. Skipping!",
+                    bookingevent.getEventUuid());
             return;
         }
 
@@ -58,6 +66,7 @@ public class OrderService {
         return Order.builder()
                 .customerId(bookingevent.getUserId())
                 .eventId(bookingevent.getEventId())
+                .eventUuid(bookingevent.getEventUuid())
                 .ticketCount(bookingevent.getTicketCount())
                 .totalPrice(bookingevent.getTotalPrice())
                 .status("PENDING")
@@ -100,6 +109,11 @@ public class OrderService {
     }
     public Order getOrderById(Long orderId) {
         return orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
+    }
+
+    @DltHandler
+    public void onDeadLetter(BookingEvent payload, @Header("kafka_receivedTopic") String topic) {
+        log.error("DLT received from topic {}: failed to process BookingEvent {}", topic, payload);
     }
 
 }

@@ -16,4 +16,5 @@ public class BookingEvent {
     private Long eventId;
     private Long ticketCount;
     private BigDecimal totalPrice;
+    private String eventUuid;
 }

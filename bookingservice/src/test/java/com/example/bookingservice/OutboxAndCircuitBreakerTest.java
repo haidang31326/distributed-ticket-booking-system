@@ -90,7 +90,7 @@ class OutboxAndCircuitBreakerTest {
         System.out.println("\n---> LOG: Số bản ghi Outbox PENDING vừa lưu trong DB: " + pendingEvents.size());
         Assertions.assertEquals(1, pendingEvents.size());
 
-        Mockito.when(bookingEventKafkaTemplate.send(anyString(),anyString(),any(BookingEvent.class))).thenReturn(CompletableFuture.completedFuture(null));
+        Mockito.when(bookingEventKafkaTemplate.send(anyString(), anyString(), any(BookingEvent.class))).thenReturn(CompletableFuture.completedFuture(null));
         bookingService.processOutboxEvents();
 
         List<OutboxEvent> remainingPending = outboxRepository.findByStatus("PENDING");
@@ -113,6 +113,44 @@ class OutboxAndCircuitBreakerTest {
         System.out.println("\n---> LOG: Kích hoạt Circuit Breaker Fallback cho eventId 999L");
 
 
-        assertThrows(InventoryServiceUnavailableException.class,() -> client.fallbackGetInventory(999L, new RuntimeException("Service Unavailable")));
+        assertThrows(InventoryServiceUnavailableException.class, () -> client.fallbackGetInventory(999L, new RuntimeException("Service Unavailable")));
+    }
+
+    @Test
+    @DisplayName("Phase 2 Test: Outbox Event chuyển sang FAILED sau 5 lần retry thất bại")
+    void testOutboxEventMarksFailedAfterMaxRetries() {
+        outboxRepository.deleteAll();
+
+        OutboxEvent poisonEvent = OutboxEvent.builder()
+                .aggregateType("BOOKING")
+                .aggregateId(101L)
+                .payload("{\"eventId\":101,\"userId\":1,\"ticketCount\":2,\"totalPrice\":400000}")
+                .status("PENDING")
+                .build();
+        outboxRepository.save(poisonEvent);
+
+        // Giả lập Kafka bị sập -> send() trả về Future lỗi
+        Mockito.when(bookingEventKafkaTemplate.send(anyString(), anyString(), any(BookingEvent.class)))
+                .thenReturn(CompletableFuture.failedFuture(new RuntimeException("Kafka down")));
+
+        // Chạy 4 lần đầu: vẫn phải giữ PENDING, retry_count tăng lên 4
+        for (int i = 0; i < 4; i++) {
+            bookingService.processOutboxEvents();
+        }
+        List<OutboxEvent> after4Retries = outboxRepository.findByStatus("PENDING");
+        Assertions.assertEquals(1, after4Retries.size());
+        Assertions.assertEquals(4, after4Retries.get(0).getRetry_count());
+
+        // Chạy lần thứ 5: chạm MAX_RETRIES (5) -> chuyển FAILED
+        bookingService.processOutboxEvents();
+        Assertions.assertEquals(0, outboxRepository.findByStatus("PENDING").size());
+        List<OutboxEvent> failedEvents = outboxRepository.findByStatus("FAILED");
+        Assertions.assertEquals(1, failedEvents.size());
+        Assertions.assertEquals(5, failedEvents.get(0).getRetry_count());
+
+        // Chạy thêm lần thứ 6: event FAILED không bị quét lại nữa (send vẫn chỉ gọi đúng 5 lần)
+        bookingService.processOutboxEvents();
+        Mockito.verify(bookingEventKafkaTemplate, Mockito.times(5))
+                .send(anyString(), anyString(), any(BookingEvent.class));
     }
 }
