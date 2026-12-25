@@ -38,11 +38,12 @@ public class SecurityConfig {
                         authorizeRequests
                                 .requestMatchers(excludedUrls)
                                 .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/v1/inventory/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/v1/inventory/**").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.PUT, "/api/v1/inventory/**").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.DELETE, "/api/v1/inventory/**").hasRole("ADMIN")
                                 .requestMatchers("/api/v1/booking/**").hasRole("CUSTOMER")
-                                .requestMatchers("/oders/**").hasRole("CUSTOMER")
+                                .requestMatchers("/orders/**").hasRole("CUSTOMER")
                                 .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth ->
                         oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

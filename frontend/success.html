@@ -3,127 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Successful | EventTick</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Payment Confirmed | EventTick Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4f46e5;
-            --success: #10b981;
-            --bg-main: #f8fafc;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
+            --bg-canvas: #020617;
+            --bg-card: #0e1324;
+            --bg-elevated: #141b31;
+            --primary: #06b6d4;
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --success-border: rgba(52, 211, 153, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(148, 163, 184, 0.2);
+            --focus-ring: #38bdf8;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-main);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-canvas);
             color: var(--text-main);
-            margin: 0;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            padding: 1.5rem;
+            background-image: radial-gradient(circle at 50% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 50%);
         }
-        .success-card {
-            background-color: #ffffff;
-            border-radius: 20px;
-            padding: 3rem;
+        .status-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            padding: 2.75rem 2.25rem;
             max-width: 480px;
-            width: 90%;
+            width: 100%;
             text-align: center;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8f0;
+            box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75);
         }
-        .success-icon {
-            font-size: 4rem;
-            color: var(--success);
-            background-color: rgba(16, 185, 129, 0.1);
-            width: 100px;
-            height: 100px;
-            line-height: 100px;
+        .icon-badge {
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
-            margin: 0 auto 1.5rem;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
         }
         h1 {
-            margin: 0 0 0.5rem;
-            font-size: 1.85rem;
-            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.9rem;
+            margin-bottom: 0.65rem;
         }
         p {
             color: var(--text-muted);
             font-size: 0.95rem;
             line-height: 1.6;
-            margin: 0 0 2rem;
+            margin-bottom: 1.75rem;
         }
         .order-details {
-            background-color: #f1f5f9;
-            border-radius: 12px;
-            padding: 1rem;
-            margin-bottom: 2rem;
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.1rem 1.25rem;
+            margin-bottom: 1.75rem;
             text-align: left;
             font-size: 0.88rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
         }
-        .order-details div {
+        .detail-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 0.5rem;
+            align-items: center;
+            gap: 1rem;
         }
-        .order-details div:last-child {
-            margin-bottom: 0;
-        }
-        .btn-home {
-            display: inline-block;
-            background-color: var(--primary);
-            color: #ffffff;
-            text-decoration: none;
-            padding: 0.75rem 2rem;
-            border-radius: 10px;
+        .detail-label { color: var(--text-muted); }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-main);
             font-weight: 600;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
+            word-break: break-all;
         }
-        .btn-home:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .btn-primary {
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #22d3ee 0%, var(--primary) 100%);
+            color: #020617;
+            text-decoration: none;
+            padding: 0.8rem 1.75rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: transform 0.2s ease;
+        }
+        .btn-primary:hover { transform: translateY(-1px); }
+        .btn-primary:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+        .redirect-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
         }
     </style>
 </head>
 <body>
+    <main class="status-card">
+        <div class="icon-badge" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+        <h1>Payment Confirmed</h1>
+        <p>Your Stripe payment succeeded and your ticket reservation is locked in. Webhook confirmation updates your order status automatically.</p>
 
-    <div class="success-card">
-        <div class="success-icon">✓</div>
-        <h1>Payment Successful!</h1>
-        <p>Thank you for your purchase. Your payment has been processed successfully by Stripe and your ticket capacity is secured.</p>
-        
         <div class="order-details">
-            <div>
-                <span>Order Reference:</span>
-                <strong id="lbl-order-id">#Loading...</strong>
+            <div class="detail-row">
+                <span class="detail-label">Order Reference</span>
+                <strong id="lbl-order-id" class="mono">#--</strong>
             </div>
-            <div>
-                <span>Stripe Session:</span>
-                <span id="lbl-session-id" style="color: var(--text-muted); font-size: 0.8rem; word-break: break-all;">Loading...</span>
+            <div class="detail-row">
+                <span class="detail-label">Stripe Session</span>
+                <span id="lbl-session-id" class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Verified</span>
             </div>
         </div>
 
-        <a href="index.html" class="btn-home" id="btn-back">Go to Dashboard</a>
-    </div>
+        <div class="actions">
+            <a href="index.html#orders" class="btn-primary" id="btn-back">View My Orders</a>
+            <span class="redirect-hint">Redirecting to your orders automatically in 8 seconds...</span>
+        </div>
+    </main>
 
     <script>
-        // Extract order info from URL
         const params = new URLSearchParams(window.location.search);
         const orderId = params.get('orderId');
         const sessionId = params.get('session_id');
 
         if (orderId) {
-            document.getElementById('lbl-order-id').innerText = '#' + orderId;
+            document.getElementById('lbl-order-id').textContent = '#' + orderId;
         }
         if (sessionId) {
-            document.getElementById('lbl-session-id').innerText = sessionId.substring(0, 24) + '...';
+            document.getElementById('lbl-session-id').textContent = sessionId.substring(0, 24) + '...';
         }
 
-        // Auto redirect user home after 8 seconds
         setTimeout(() => {
-            window.location.href = 'index.html';
+            window.location.href = 'index.html#orders';
         }, 8000);
     </script>
 </body>

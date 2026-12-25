@@ -12,8 +12,10 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,6 +77,33 @@ class OrderServiceTest {
 
         verify(orderRepository).delete(order);
         verify(inventoryServiceClient).restoreEventCapacity(2L, 3L);
+    }
+
+    @Test
+    void markOrderAsPaid_updatesPendingOrderToPaid() {
+        Order order = Order.builder()
+                .id(11L)
+                .status("PENDING")
+                .build();
+        when(orderRepository.findById(11L)).thenReturn(Optional.of(order));
+
+        orderService.markOrderAsPaid(11L);
+
+        assertThat(order.getStatus()).isEqualTo("PAID");
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void markOrderAsPaid_skipsSaveWhenAlreadyPaid() {
+        Order order = Order.builder()
+                .id(12L)
+                .status("PAID")
+                .build();
+        when(orderRepository.findById(12L)).thenReturn(Optional.of(order));
+
+        orderService.markOrderAsPaid(12L);
+
+        verify(orderRepository, never()).save(any());
     }
 
     private BookingEvent bookingEvent() {

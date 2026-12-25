@@ -15,6 +15,8 @@ public class EventInventoryResponse {
     private Long eventId;
     private String event;
     private Long capacity;
+    private Long leftCapacity;
+    private Long totalCapacity;
     private Venue venue;
     private BigDecimal ticketPrice;
 

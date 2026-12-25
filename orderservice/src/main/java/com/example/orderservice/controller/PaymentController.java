@@ -10,18 +10,17 @@ import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
-
+@Slf4j
 @RestController
 @RequestMapping("/orders")
 public class PaymentController {
-    @Value("${stripe.api.key}")
-    private String stripeApiKey;
     @Value("${stripe.frontend.success.url}")
     private String successUrl;
     @Value("${stripe.frontend.cancel.url}")
@@ -35,8 +34,12 @@ public class PaymentController {
 
     @PostMapping("/{orderId}/checkout")
     public ResponseEntity<Map<String, String>> createCheckoutSession(@PathVariable Long orderId) {
+        Order order = orderService.getOrderById(orderId);
+        if("PAID".equals(order.getStatus())) {
+            throw new IllegalStateException("Order is already paid or invalid");
+        }
         try {
-            Order order = orderService.getOrderById(orderId);
+
             SessionCreateParams params = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
                     .setSuccessUrl(successUrl + "?session_id={CHECKOUT_SESSION_ID}&orderId=" + orderId)
@@ -81,13 +84,19 @@ public class PaymentController {
         // Xử lý sự kiện thanh toán thành công
         if ("checkout.session.completed".equals(event.getType())) {
             Session session = (Session) event.getDataObjectDeserializer().getObject().orElse(null);
-            if (session != null) {
-                String orderIdStr = session.getMetadata().get("orderId");
-                Long orderId = Long.parseLong(orderIdStr);
-                // Cập nhật trạng thái đơn hàng thành PAID
-                orderService.markOrderAsPaid(orderId);
-
-                System.out.println("Đã xác nhận thanh toán thành công qua Stripe cho đơn hàng #" + orderId);
+            if (session == null || session.getMetadata() == null || session.getMetadata().get("orderId") == null) {
+                return ResponseEntity.badRequest().body("Missing orderId metadata");
+            }
+            else  {
+                try {
+                    String orderIdStr = session.getMetadata().get("orderId");
+                    Long orderId = Long.parseLong(orderIdStr);
+                    // Cập nhật trạng thái đơn hàng thành PAID
+                    orderService.markOrderAsPaid(orderId);
+                    log.info("Đã xác nhận thanh toán thành công qua Stripe cho đơn hàng #{}", orderId);
+                }catch (NumberFormatException e) {
+                    return ResponseEntity.badRequest().body("Invalid orderId format");
+                }
             }
         }
         return ResponseEntity.ok("Received");

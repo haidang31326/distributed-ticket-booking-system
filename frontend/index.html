@@ -3,158 +3,248 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EventTick Pro — Premium Microservices Ticketing Platform</title>
-    <meta name="description" content="EventTick Pro — High-concurrency, microservices-driven event ticketing platform with real-time stock management and instant checkout.">
+    <title>EventTick Pro — Distributed Event Ticketing Platform</title>
+    <meta name="description" content="EventTick Pro — High-concurrency microservices event ticketing with real-time seat inventory, transactional outbox, and instant Stripe checkout.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261224b">
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- ========================================================================
-         NAVBAR / HEADER
+         STICKY HEADER / NAVIGATION
          ======================================================================== -->
     <header class="navbar">
         <div class="nav-container">
-            <a href="#" class="logo">
-                <span class="logo-mark">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <a href="#explore" class="logo" id="brand-home-link" aria-label="EventTick Pro Home">
+                <span class="logo-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"></path>
                         <line x1="13" y1="5" x2="13" y2="19" stroke-dasharray="2 2"></line>
                     </svg>
                 </span>
-                Event<span class="logo-accent">Tick</span>
+                <span class="logo-text">Event<span class="logo-accent">Tick</span><span class="logo-tag">PRO</span></span>
             </a>
-            
-            <div class="nav-search">
-                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+            <div class="nav-search" role="search">
+                <label for="search-input" class="sr-only">Search events or venues</label>
+                <svg class="search-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="search-input" placeholder="Search events, concerts, venues...">
+                <input type="search" id="search-input" placeholder="Search events, summits, venues..." autocomplete="off">
             </div>
 
-            <nav class="nav-links">
-                <button class="nav-btn active" data-target="explore-section" id="btn-nav-explore">Explore</button>
-                <button class="nav-btn" data-target="orders-section" id="btn-nav-orders" style="display: none;">My Orders</button>
-                <button class="nav-btn admin-link" data-target="admin-section" id="btn-nav-admin" style="display: none;">Admin Console</button>
+            <nav class="nav-links" aria-label="Primary navigation">
+                <button type="button" class="nav-btn active" data-target="explore-section" id="btn-nav-explore">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                    </svg>
+                    <span>Explore</span>
+                </button>
+                <button type="button" class="nav-btn" data-target="orders-section" id="btn-nav-orders" style="display: none;">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>My Orders</span>
+                </button>
+                <button type="button" class="nav-btn admin-link" data-target="admin-section" id="btn-nav-admin" style="display: none;">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Admin</span>
+                </button>
             </nav>
 
             <div class="auth-section">
-                <button id="btn-login" class="btn-login">Login / Register</button>
+                <button type="button" id="btn-login" class="btn-login">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                    <span>Sign In</span>
+                </button>
                 <div id="user-info" class="user-profile hidden">
-                    <div class="user-avatar-badge">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="user-avatar-badge" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
                     </div>
                     <span id="user-name" class="user-name">Guest</span>
-                    <button id="btn-logout" class="btn-logout">Logout</button>
+                    <button type="button" id="btn-logout" class="btn-logout">Sign Out</button>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- ========================================================================
-         MAIN CONTAINER
+         MAIN WORKSPACE
          ======================================================================== -->
-    <main class="main-content">
+    <main id="main-content" class="main-content">
 
         <!-- ====================================================================
-             SECTION: EXPLORE (HERO + CATEGORIES + GRID)
+             TAB 1: EXPLORE (HERO SPOTLIGHT + FILTERS + CATALOG GRID)
              ==================================================================== -->
-        <section id="explore-section" class="tab-content active">
-            <!-- Hero Promo Banner -->
+        <section id="explore-section" class="tab-content active" aria-label="Explore Events">
             <div class="hero-banner">
-                <div class="hero-glow"></div>
-                <div class="hero-content">
-                    <div class="hero-badge">
-                        <span class="pulse-dot"></span>
-                        HOT FEATURED EVENT
+                <div class="hero-glow" aria-hidden="true"></div>
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <span class="pulse-dot" aria-hidden="true"></span>
+                            <span id="hero-badge-label">FEATURED LIVE EXPERIENCE</span>
+                        </div>
+                        <h1 id="hero-title">Java Microservices Summit</h1>
+                        <p class="hero-desc" id="hero-desc">
+                            High-concurrency distributed ticket reservation powered by Transactional Outbox, Kafka event streaming, Optimistic Locking, and Stripe Checkout.
+                        </p>
+                        <div class="hero-meta">
+                            <span class="meta-item">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                <span id="hero-venue">Saigon Exhibition Center</span>
+                            </span>
+                            <span class="meta-item meta-stock">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                                <span id="hero-capacity">Real-time Seat Lock</span>
+                            </span>
+                            <span class="meta-item price-tag" id="hero-price">From 49 ₫</span>
+                        </div>
+                        <div class="hero-actions">
+                            <button type="button" class="btn-hero-book" id="btn-hero-book" onclick="quickBookFeatured()">
+                                <span>Book Tickets Now</span>
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                            <button type="button" class="btn-hero-secondary" onclick="refreshEventsCatalog()">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                                <span>Sync Live Stock</span>
+                            </button>
+                        </div>
                     </div>
-                    <h1>Vietnam Rock Fest 2026</h1>
-                    <p class="hero-desc">Experience an electrifying night of rock anthems at Mỹ Đình National Stadium. Powered by high-concurrency Microservices architecture for instant 1-click reservations.</p>
-                    <div class="hero-meta">
-                        <span class="meta-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            Mỹ Đình National Stadium
-                        </span>
-                        <span class="meta-item price-tag">
-                            From 350.000 ₫
-                        </span>
+
+                    <div class="hero-ticket-stub" aria-hidden="true">
+                        <div class="stub-header">
+                            <span class="stub-chip">INSTANT E-TICKET</span>
+                            <span class="stub-code" id="hero-stub-id">#EVT-01</span>
+                        </div>
+                        <div class="stub-body">
+                            <div class="stub-stat">
+                                <span class="stub-stat-label">Architecture</span>
+                                <strong class="stub-stat-value">Kafka + Outbox</strong>
+                            </div>
+                            <div class="stub-stat">
+                                <span class="stub-stat-label">Concurrency Guard</span>
+                                <strong class="stub-stat-value">Optimistic Lock</strong>
+                            </div>
+                            <div class="stub-stat">
+                                <span class="stub-stat-label">Payment Rail</span>
+                                <strong class="stub-stat-value">Stripe Checkout</strong>
+                            </div>
+                        </div>
+                        <div class="stub-perforation"></div>
+                        <div class="stub-footer">
+                            <span>Verified Gateway</span>
+                            <span class="stub-status-live">LIVE</span>
+                        </div>
                     </div>
-                    <button class="btn-hero-book" onclick="quickBookFeatured(1)">
-                        <span>Book Tickets Now</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </button>
                 </div>
             </div>
 
-            <!-- Event Listing Header & Category Pills -->
+            <!-- Catalog Controls -->
             <div class="section-header">
-                <div>
-                    <h2>Live Events & Experiences</h2>
-                    <p>Discover available events with real-time inventory tracking and instant Stripe checkout.</p>
+                <div class="section-title-group">
+                    <div class="section-eyebrow">REAL-TIME INVENTORY</div>
+                    <h2>Live Events &amp; Experiences <span id="catalog-count" class="count-pill" aria-live="polite">0</span></h2>
+                    <p>Browse verified venues with optimistic-locked seat capacity and instant reservation.</p>
                 </div>
-                <div class="category-pills">
-                    <button class="pill-btn active">All Events</button>
-                    <button class="pill-btn">Concerts</button>
-                    <button class="pill-btn">Stage & Theater</button>
-                    <button class="pill-btn">Sports</button>
+                <div class="category-pills" role="tablist" aria-label="Filter events by category">
+                    <button type="button" class="pill-btn active" data-category="all" role="tab" aria-selected="true">All Events</button>
+                    <button type="button" class="pill-btn" data-category="available" role="tab" aria-selected="false">Available Seats</button>
+                    <button type="button" class="pill-btn" data-category="tech" role="tab" aria-selected="false">Tech &amp; Summit</button>
+                    <button type="button" class="pill-btn" data-category="concert" role="tab" aria-selected="false">Music &amp; Live</button>
                 </div>
             </div>
 
-            <div id="events-grid" class="events-grid">
-                <!-- Dynamically rendered event cards -->
+            <div id="events-grid" class="events-grid" aria-live="polite">
                 <div class="loading-state">
-                    <div class="spinner"></div>
-                    <p>Connecting to Gateway & Loading Events...</p>
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>Connecting to API Gateway &amp; loading live catalog...</p>
                 </div>
             </div>
         </section>
 
         <!-- ====================================================================
-             SECTION: MY ORDERS (Logged In Only)
+             TAB 2: MY ORDERS (CUSTOMER ROLE)
              ==================================================================== -->
-        <section id="orders-section" class="tab-content hidden container-card">
-            <div class="orders-header">
+        <section id="orders-section" class="tab-content hidden container-card" aria-label="My Booked Orders">
+            <div class="panel-header panel-header-flex">
                 <div>
+                    <span class="section-eyebrow">ORDER LEDGER</span>
                     <h2>My Booked Orders</h2>
-                    <p>Track your ticket purchases, view payment statuses, or cancel reservations.</p>
+                    <p>Review your pending reservations, complete Stripe payment, or cancel unpaid tickets to restore seat capacity.</p>
                 </div>
-            </div>
-            
-            <div id="orders-feedback" class="message hidden"></div>
-            
-            <div class="orders-search-box">
-                <label for="history-user-id">Verify Customer ID</label>
-                <div class="input-group">
-                    <input type="number" id="history-user-id" placeholder="Enter Customer ID (e.g. 3)" value="3">
-                    <button id="btn-fetch-orders" class="btn-primary">Fetch Orders</button>
-                </div>
+                <button type="button" id="btn-fetch-orders" class="btn-primary">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                    <span>Refresh Orders</span>
+                </button>
             </div>
 
-            <div id="orders-list" class="orders-list">
-                <p class="empty-state">Click "Fetch Orders" to view your purchase history.</p>
+            <div id="orders-feedback" class="message hidden" role="status" aria-live="polite"></div>
+
+            <div id="orders-list" class="orders-list" aria-live="polite">
+                <div class="empty-state">
+                    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="M7 15h0M2 9.5h20"></path>
+                    </svg>
+                    <p>Your booked orders will load automatically when you open this tab.</p>
+                </div>
             </div>
         </section>
 
         <!-- ====================================================================
-             SECTION: ADMIN PANEL (Admin Only)
+             TAB 3: ADMIN CONSOLE (ADMIN ROLE)
              ==================================================================== -->
-        <section id="admin-section" class="tab-content hidden container-card">
-            <div class="admin-header">
+        <section id="admin-section" class="tab-content hidden container-card" aria-label="Event Management Console">
+            <div class="panel-header">
                 <div>
+                    <span class="section-eyebrow">INVENTORY GOVERNANCE</span>
                     <h2>Event Management Console <span class="admin-badge">ADMIN ROLE</span></h2>
-                    <p>Create new events, adjust total capacity, or delete existing shows.</p>
+                    <p>Create new events on existing venues, update seat allocations, or remove cancelled shows.</p>
                 </div>
             </div>
 
             <div class="admin-controls">
                 <div class="form-group">
-                    <label for="admin-action-select">Action Type</label>
+                    <label for="admin-action-select">Operation Mode</label>
                     <select id="admin-action-select">
                         <option value="create">Create New Event</option>
                         <option value="update">Update Existing Event</option>
@@ -164,163 +254,167 @@
 
                 <form id="admin-form" class="admin-form">
                     <div class="form-group" id="admin-event-id-group" style="display: none;">
-                        <label for="admin-event-id">Event ID to Edit</label>
-                        <input type="number" id="admin-event-id" placeholder="e.g. 1">
+                        <label for="admin-event-id">Target Event ID</label>
+                        <input type="number" id="admin-event-id" placeholder="e.g. 1" min="1">
                     </div>
+
                     <div class="form-group" id="admin-venue-id-group">
                         <label for="admin-venue-id">Venue ID</label>
-                        <input type="number" id="admin-venue-id" placeholder="e.g. 1 (Mỹ Đình), 2 (Hòa Bình), 3 (Da Nang)">
+                        <input type="number" id="admin-venue-id" placeholder="1 (Saigon Exhibition Center) or 2 (Hanoi Opera House)" min="1" value="1">
+                        <span class="field-helper">Seeded venues: <code>1</code> Saigon Exhibition Center, <code>2</code> Hanoi Opera House.</span>
                     </div>
+
                     <div class="form-group name-group">
                         <label for="admin-event-name">Event Title</label>
-                        <input type="text" id="admin-event-name" placeholder="e.g. Son Tung M-TP Concert 2026">
+                        <input type="text" id="admin-event-name" placeholder="e.g. Cloud Architecture Summit 2027">
                     </div>
+
                     <div class="form-grid">
                         <div class="form-group capacity-group">
                             <label for="admin-event-total-cap">Total Capacity</label>
-                            <input type="number" id="admin-event-total-cap" placeholder="40000">
+                            <input type="number" id="admin-event-total-cap" placeholder="e.g. 1000" min="1">
                         </div>
                         <div class="form-group capacity-group">
                             <label for="admin-event-left-cap">Available Seats</label>
-                            <input type="number" id="admin-event-left-cap" placeholder="40000">
+                            <input type="number" id="admin-event-left-cap" placeholder="e.g. 1000" min="0">
                         </div>
                     </div>
+
                     <div class="form-group price-group">
                         <label for="admin-event-price">Ticket Price (VND)</label>
-                        <input type="number" step="1000" id="admin-event-price" placeholder="e.g. 500000">
+                        <input type="number" step="1" id="admin-event-price" placeholder="e.g. 250000" min="0">
                     </div>
 
-                    <button type="submit" class="btn-primary" id="btn-admin-submit">Execute Action</button>
+                    <button type="submit" class="btn-primary btn-admin-submit" id="btn-admin-submit">Execute Action</button>
                 </form>
-                <div id="admin-message" class="message hidden"></div>
+
+                <div id="admin-message" class="message hidden" role="status" aria-live="polite"></div>
             </div>
         </section>
 
     </main>
 
     <!-- ========================================================================
-         BOOKING MODAL (POP-UP)
+         ACCESSIBLE BOOKING MODAL
          ======================================================================== -->
-    <div id="booking-modal" class="modal hidden">
+    <div id="booking-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-event-title">
         <div class="modal-overlay" onclick="closeModal()"></div>
         <div class="modal-card">
-            <button class="modal-close-btn" onclick="closeModal()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <button type="button" class="modal-close-btn" id="btn-modal-close" onclick="closeModal()" aria-label="Close reservation dialog">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
             </button>
+
             <div class="modal-header">
-                <span class="modal-tag">RESERVATION CHECKOUT</span>
+                <span class="modal-tag">INSTANT SEAT RESERVATION</span>
                 <h3 id="modal-event-title">Event Title</h3>
-                <p id="modal-event-venue">Venue Location</p>
+                <p id="modal-event-venue" class="modal-venue">Venue Location</p>
             </div>
-            
+
             <div class="modal-body">
-                <div class="modal-info-row">
-                    <span>Ticket Price</span>
-                    <strong id="modal-ticket-price" class="text-primary">0 ₫</strong>
+                <div class="modal-summary-card">
+                    <div class="modal-info-row">
+                        <span>Unit Ticket Price</span>
+                        <strong id="modal-ticket-price" class="mono-value text-primary">0 ₫</strong>
+                    </div>
+                    <div class="modal-info-row">
+                        <span>Remaining Capacity</span>
+                        <span id="modal-event-left" class="stock-pill">0 seats left</span>
+                    </div>
                 </div>
-                <div class="modal-info-row">
-                    <span>Available Stock</span>
-                    <span id="modal-event-left" class="highlight-text">0 seats</span>
-                </div>
-                
-                <hr class="modal-divider">
 
                 <form id="booking-form" class="modal-form">
                     <input type="hidden" id="book-event-id">
-                    
-                    <div class="form-group">
-                        <label for="user-id">Customer ID <span class="label-hint">(Select demo customer 1, 2, or 3)</span></label>
-                        <input type="number" id="user-id" value="3" required min="1">
-                    </div>
 
                     <div class="form-group">
-                        <label for="ticket-count">Number of Tickets</label>
+                        <label for="ticket-count">Ticket Quantity</label>
                         <div class="quantity-selector">
-                            <button type="button" class="qty-btn" onclick="adjustQty(-1)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <button type="button" class="qty-btn" onclick="adjustQty(-1)" aria-label="Decrease ticket quantity">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
                             </button>
-                            <input type="number" id="ticket-count" value="1" min="1" max="10" readonly>
-                            <button type="button" class="qty-btn" onclick="adjustQty(1)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <input type="number" id="ticket-count" value="1" min="1" max="10" readonly aria-label="Selected ticket quantity">
+                            <button type="button" class="qty-btn" onclick="adjustQty(1)" aria-label="Increase ticket quantity">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
                             </button>
                         </div>
                     </div>
 
                     <div class="modal-total-box">
-                        <span>Total Payment:</span>
-                        <strong id="booking-total-price">0 ₫</strong>
+                        <div>
+                            <span class="total-label">Estimated Total</span>
+                            <small class="total-sub">Payable via Stripe in My Orders</small>
+                        </div>
+                        <strong id="booking-total-price" class="mono-value">0 ₫</strong>
                     </div>
 
-                    <button type="submit" class="btn-booking-submit" id="btn-book">Confirm & Proceed to Checkout</button>
+                    <button type="submit" class="btn-booking-submit" id="btn-book">Confirm Reservation</button>
                 </form>
-                
-                <div id="booking-message" class="message hidden"></div>
+
+                <div id="booking-message" class="message hidden" role="status" aria-live="polite"></div>
             </div>
         </div>
     </div>
 
     <!-- ========================================================================
-         DEVELOPER & TESTER HELPER DRAWER
+         DEVELOPER & INFRASTRUCTURE DRAWER
          ======================================================================== -->
-    <div id="dev-drawer" class="dev-drawer collapsed">
-        <div class="dev-drawer-header" onclick="toggleDevDrawer()">
-            <div class="dev-header-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    <aside id="dev-drawer" class="dev-drawer collapsed" aria-label="Developer Console and Test Credentials">
+        <button type="button" class="dev-drawer-header" onclick="toggleDevDrawer()" aria-expanded="false" id="btn-dev-header">
+            <span class="dev-header-title">
+                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
                 </svg>
-                <strong>Developer Console & Infrastructure</strong>
-            </div>
-            <span class="dev-toggle-icon">▲</span>
-        </div>
-        
+                <strong>Developer Sandbox &amp; Keycloak Accounts</strong>
+            </span>
+            <svg class="dev-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+        </button>
+
         <div class="dev-drawer-body">
             <div class="dev-grid">
-                <!-- Credentials Card -->
                 <div class="dev-card">
-                    <h4>Demo Keycloak Accounts</h4>
-                    <ul>
-                        <li><strong>Customer Account:</strong><br>demo@eventtick.io / Demo@1234<br><em>Customer ID: 3</em></li>
-                        <li><strong>Admin Account:</strong><br>admin@eventtick.io / Admin@1234<br><em>Unlocks Admin Console</em></li>
+                    <h4>Keycloak Realm Credentials</h4>
+                    <ul class="cred-list">
+                        <li>
+                            <span class="cred-role">CUSTOMER (ID: 1)</span>
+                            <code>customer</code> / <code>customer123</code>
+                        </li>
+                        <li>
+                            <span class="cred-role cred-role-admin">ADMIN (ID: 2)</span>
+                            <code>admin</code> / <code>admin123</code>
+                        </li>
                     </ul>
                 </div>
-                <!-- Links Card -->
+
                 <div class="dev-card">
-                    <h4>Infrastructure UIs</h4>
-                    <ul>
-                        <li><a href="http://localhost:8084" target="_blank">Kafka UI Console (Port 8084)</a></li>
-                        <li><a href="http://localhost:8091" target="_blank">Keycloak IAM Admin (Port 8091)</a></li>
-                        <li><a href="http://localhost:8090/swagger-ui.html" target="_blank">Swagger API Gateway Docs (Port 8090)</a></li>
+                    <h4>Local Infrastructure Endpoints</h4>
+                    <ul class="infra-links">
+                        <li><a href="http://localhost:8090/swagger-ui.html" target="_blank" rel="noopener">API Gateway Swagger UI (:8090)</a></li>
+                        <li><a href="http://localhost:8084" target="_blank" rel="noopener">Kafka UI Broker Monitor (:8084)</a></li>
+                        <li><a href="http://localhost:8091" target="_blank" rel="noopener">Keycloak Admin Console (:8091)</a></li>
                     </ul>
                 </div>
-                <!-- Controls Card -->
+
                 <div class="dev-card">
-                    <h4>Simulation Helper</h4>
-                    <p>Override active Customer ID for API Gateway role propagation testing.</p>
-                    <div class="form-group">
-                        <label for="dev-customer-override">Override Customer ID</label>
-                        <select id="dev-customer-override" onchange="overrideCustomerID(this.value)">
-                            <option value="3">Customer 3 (demo@eventtick.io)</option>
-                            <option value="1">Customer 1 (Nguyen Van An)</option>
-                            <option value="2">Customer 2 (Tran Thi Binh)</option>
-                        </select>
-                    </div>
+                    <h4>Authenticated Identity</h4>
+                    <p class="dev-helper-text">Orders and ticket reservations automatically bind to your signed-in Keycloak account.</p>
+                    <p class="mono-value" id="dev-active-identity" style="font-size: 0.84rem; color: var(--text-secondary);">Guest Session</p>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Floating Toggle Button for Drawer -->
-    <button class="dev-floating-trigger" id="btn-dev-trigger" onclick="toggleDevDrawer()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>Developer Console</span>
-    </button>
+    </aside>
 
     <!-- Keycloak JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/keycloak-js@24.0.1/dist/keycloak.min.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261224b"></script>
 </body>
 </html>

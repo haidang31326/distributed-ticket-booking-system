@@ -1,0 +1,5 @@
+ALTER TABLE outbox_events
+    ADD COLUMN retry_count INT NOT NULL DEFAULT 0;
+
+ALTER TABLE `order`
+    ADD COLUMN event_uuid VARCHAR(64) NULL UNIQUE;

@@ -103,7 +103,10 @@ public class OrderService {
     @Transactional
     public void markOrderAsPaid(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
-
+        if("PAID".equals(order.getStatus())) {
+            log.info("order is Paid");
+            return;
+        }
         order.setStatus("PAID");
         orderRepository.save(order);
     }
