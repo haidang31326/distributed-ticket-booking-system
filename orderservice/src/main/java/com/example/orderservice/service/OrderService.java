@@ -1,7 +1,10 @@
 package com.example.orderservice.service;
 
 import com.example.bookingservice.event.BookingEvent;
+import com.example.orderservice.entity.Customer;
 import com.example.orderservice.exception.OrderNotFoundException;
+import com.example.orderservice.exception.UserNotFoundException;
+import com.example.orderservice.repository.CustomerRepository;
 import com.example.orderservice.response.OrderResponse;
 import com.example.orderservice.client.InventoryServiceClient;
 import com.example.orderservice.entity.Order;
@@ -25,16 +28,17 @@ import java.util.List;
 public class OrderService {
     private final OrderRepository orderRepository;
     private final InventoryServiceClient inventoryServiceClient;
+    private final CustomerRepository customerRepository;
 
     @Autowired
     public OrderService(OrderRepository orderRepository
-    , InventoryServiceClient inventoryServiceClient) {
+    , InventoryServiceClient inventoryServiceClient, CustomerRepository customerRepository) {
         this.orderRepository = orderRepository;
         this.inventoryServiceClient = inventoryServiceClient;
+        this.customerRepository = customerRepository;
     }
 
 
-    @Transactional
     @KafkaListener(topics = "booking", groupId = "order-service")
     @RetryableTopic(
             attempts = "4",
@@ -53,11 +57,19 @@ public class OrderService {
             return;
         }
 
-        Order order = createOrder(bookingevent);
-        orderRepository.saveAndFlush(order);
+        // Update inventory BEFORE persisting order so no MySQL FK lock is held across the HTTP call
         ResponseEntity<Void> res = inventoryServiceClient.updateEventCapacity(bookingevent.getEventId(), bookingevent.getTicketCount());
-        if(res == null || !res.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException("Failed to update");
+        if (res == null || !res.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("Failed to update inventory capacity for eventId " + bookingevent.getEventId());
+        }
+
+        Order order = createOrder(bookingevent);
+        try {
+            orderRepository.saveAndFlush(order);
+        } catch (Exception e) {
+            log.error("Failed to save order for eventId {}, compensating inventory restore", bookingevent.getEventId(), e);
+            inventoryServiceClient.restoreEventCapacity(bookingevent.getEventId(), bookingevent.getTicketCount());
+            throw e;
         }
         log.info("Inventory updated for eventId {} after booking {} tickets", order.getEventId(), order.getTicketCount());
     }
@@ -72,8 +84,10 @@ public class OrderService {
                 .status("PENDING")
                 .build();
     }
-    public List<OrderResponse> getAllOrder(Long CustomerID) {
-        List<Order> orderR = orderRepository.findAllByCustomerId(CustomerID);
+    public List<OrderResponse> getAllOrder(String userEmail) {
+        Customer customer = customerRepository.findByEmail(userEmail)
+                .orElseThrow(UserNotFoundException::new);
+        List<Order> orderR = orderRepository.findAllByCustomerId(customer.getId());
         return orderR.stream().map(order ->  OrderResponse.builder()
                 .id(order.getId())
                 .customerId(order.getCustomerId())
@@ -85,19 +99,24 @@ public class OrderService {
                 .build()).toList(
         );
     }
-    @Transactional
-    public void cancelOrder(Long orderId) {
+    public void cancelOrder(Long orderId, String userEmail) {
         Order order = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
+        Customer customer = customerRepository.findByEmail(userEmail)
+                .orElseThrow(UserNotFoundException::new);
+        if (!customer.getId().equals(order.getCustomerId())) {
+            throw new IllegalStateException("You do not have permission to cancel this order");
+        }
         Long eventId = order.getEventId();
         Long ticketCount = order.getTicketCount();
-        if("PAID".equals(order.getStatus())) {
-            throw new IllegalStateException();
+        if ("PAID".equals(order.getStatus())) {
+            throw new IllegalStateException("Cannot cancel a paid order");
+        }
+        // Restore inventory BEFORE deleting order so no MySQL lock is held across the HTTP call
+        ResponseEntity<Void> res = inventoryServiceClient.restoreEventCapacity(eventId, ticketCount);
+        if (res == null || !res.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("restore inventory for eventId " + eventId);
         }
         orderRepository.delete(order);
-        ResponseEntity<Void> res = inventoryServiceClient.restoreEventCapacity(eventId, ticketCount);
-        if(res == null || !res.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException("restore inventory for eventId" + eventId);
-        }
         log.info("Canceled order {} and restored {} tickets for eventId {}", orderId, ticketCount, eventId);
     }
     @Transactional
@@ -112,6 +131,16 @@ public class OrderService {
     }
     public Order getOrderById(Long orderId) {
         return orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
+    }
+
+    public Order getOrderByIdForUser(Long orderId, String userEmail) {
+        Order order = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
+        Customer customer = customerRepository.findByEmail(userEmail)
+                .orElseThrow(UserNotFoundException::new);
+        if (!customer.getId().equals(order.getCustomerId())) {
+            throw new IllegalStateException("You do not have permission to access this order");
+        }
+        return order;
     }
 
     @DltHandler

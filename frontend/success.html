@@ -6,20 +6,18 @@
     <title>Payment Confirmed | EventTick Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-canvas: #020617;
-            --bg-card: #0e1324;
-            --bg-elevated: #141b31;
-            --primary: #06b6d4;
+            --bg-canvas: #05070e;
+            --bg-surface: #0d111d;
+            --bg-elevated: #151b2b;
             --success: #34d399;
             --success-bg: rgba(16, 185, 129, 0.14);
             --success-border: rgba(52, 211, 153, 0.35);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border-subtle: rgba(148, 163, 184, 0.2);
-            --focus-ring: #38bdf8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -31,21 +29,20 @@
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
-            background-image: radial-gradient(circle at 50% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 50%);
         }
         .status-card {
-            background-color: var(--bg-card);
+            background-color: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            border-radius: 22px;
+            border-radius: 24px;
             padding: 2.75rem 2.25rem;
             max-width: 480px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.8);
         }
         .icon-badge {
-            width: 80px;
-            height: 80px;
+            width: 78px;
+            height: 78px;
             border-radius: 50%;
             background: var(--success-bg);
             border: 1px solid var(--success-border);
@@ -56,8 +53,9 @@
             margin-bottom: 1.5rem;
         }
         h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.9rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.85rem;
+            letter-spacing: -0.025em;
             margin-bottom: 0.65rem;
         }
         p {
@@ -87,6 +85,7 @@
         .detail-label { color: var(--text-muted); }
         .mono {
             font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
             color: var(--text-main);
             font-weight: 600;
             word-break: break-all;
@@ -97,22 +96,22 @@
             gap: 0.75rem;
         }
         .btn-primary {
-            min-height: 46px;
+            min-height: 48px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #22d3ee 0%, var(--primary) 100%);
-            color: #020617;
+            background-color: #f8fafc;
+            color: #05070e;
             text-decoration: none;
             padding: 0.8rem 1.75rem;
-            border-radius: 12px;
+            border-radius: 9999px;
             font-weight: 700;
             font-size: 0.95rem;
             transition: transform 0.2s ease;
         }
         .btn-primary:hover { transform: translateY(-1px); }
         .btn-primary:focus-visible {
-            outline: 2px solid var(--focus-ring);
+            outline: 2px solid var(--success);
             outline-offset: 2px;
         }
         .redirect-hint {
@@ -124,12 +123,12 @@
 <body>
     <main class="status-card">
         <div class="icon-badge" aria-hidden="true">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
         </div>
         <h1>Payment Confirmed</h1>
-        <p>Your Stripe payment succeeded and your ticket reservation is locked in. Webhook confirmation updates your order status automatically.</p>
+        <p>Your Stripe payment succeeded and your passes are locked in. Your order ledger updates automatically via webhook confirmation.</p>
 
         <div class="order-details">
             <div class="detail-row">
@@ -144,7 +143,7 @@
 
         <div class="actions">
             <a href="index.html#orders" class="btn-primary" id="btn-back">View My Orders</a>
-            <span class="redirect-hint">Redirecting to your orders automatically in 8 seconds...</span>
+            <span class="redirect-hint">Redirecting to your orders in 8 seconds...</span>
         </div>
     </main>
 

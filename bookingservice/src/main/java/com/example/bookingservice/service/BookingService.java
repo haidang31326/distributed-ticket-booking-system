@@ -35,7 +35,7 @@ public class BookingService {
     private final ObjectMapper objectMapper;
     private static final int MAX_RETRIES = 5;
 
-    @Autowired
+
     public BookingService(CustomerRepository customerRepository,
                           InventoryServiceClient inventoryServiceClient,
                           KafkaTemplate<String, BookingEvent> bookingEventKafkaTemplate,
@@ -48,8 +48,8 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingResponse createBooking(@RequestBody BookingRequest bookingRequest) {
-        final Customer customer = customerRepository.findById(bookingRequest.getUserId())
+    public BookingResponse createBooking(@RequestBody BookingRequest bookingRequest,String userEmail) {
+        final Customer customer = customerRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new UserNotFoundException("Customer not found"));
 
         final InventoryResponse inventoryResponse = inventoryServiceClient.getInventory(bookingRequest.getEventId());
@@ -79,7 +79,7 @@ public class BookingService {
         }
 
         return BookingResponse.builder()
-                .userId(bookingRequest.getUserId())
+                .userId(customer.getId())
                 .eventId(bookingRequest.getEventId())
                 .ticketCount(bookingRequest.getTicketCount())
                 .totalPrice(bookingEvent.getTotalPrice())
@@ -120,7 +120,7 @@ public class BookingService {
         return BookingEvent.builder()
                 .eventId(bookingRequest.getEventId())
                 .eventUuid(UUID.randomUUID().toString())
-                .userId(bookingRequest.getUserId())
+                .userId(customer.getId())
                 .ticketCount(bookingRequest.getTicketCount())
                 .totalPrice(inventoryResponse.getTicketPrice().multiply(BigDecimal.valueOf(bookingRequest.getTicketCount())))
                 .build();

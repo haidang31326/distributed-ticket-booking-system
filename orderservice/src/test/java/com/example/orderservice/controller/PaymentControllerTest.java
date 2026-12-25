@@ -30,9 +30,9 @@ class PaymentControllerTest {
                 .id(1L)
                 .status("PAID")
                 .build();
-        when(orderService.getOrderById(1L)).thenReturn(paidOrder);
+        when(orderService.getOrderByIdForUser(1L, "customer@example.com")).thenReturn(paidOrder);
 
-        assertThatThrownBy(() -> paymentController.createCheckoutSession(1L))
+        assertThatThrownBy(() -> paymentController.createCheckoutSession(1L, "customer@example.com"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("already paid");
     }

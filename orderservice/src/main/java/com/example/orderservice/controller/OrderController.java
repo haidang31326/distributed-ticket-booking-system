@@ -21,14 +21,14 @@ public class OrderController {
         this.orderService = orderService;
     }
     @GetMapping("/history")
-    public ResponseEntity<List<OrderResponse>> getOrderHistory(@RequestParam("CustomerID") Long CustomerID) {
-        List<OrderResponse> listOrder = orderService.getAllOrder(CustomerID);
+    public ResponseEntity<List<OrderResponse>> getOrderHistory(@RequestHeader("X-User-Email") String userEmail) {
+        List<OrderResponse> listOrder = orderService.getAllOrder(userEmail);
         return ResponseEntity.ok(listOrder);
     }
 
     @DeleteMapping("/{orderId}/cancel")
-    public ResponseEntity<Void> cancelOrder(@PathVariable("orderId") Long orderId) {
-        orderService.cancelOrder(orderId);
+    public ResponseEntity<Void> cancelOrder(@PathVariable("orderId") Long orderId,@RequestHeader("X-User-Email") String userEmail) {
+        orderService.cancelOrder(orderId,userEmail);
         return ResponseEntity.ok().build();
     }
 }

@@ -26,7 +26,7 @@ public class InventoryServiceClient {
 
     @CircuitBreaker(name = "inventoryService", fallbackMethod = "fallbackGetInventory")
     public InventoryResponse getInventory(Long eventId) {
-        return restClient.get().uri("/event/{id}").retrieve().body(InventoryResponse.class);
+        return restClient.get().uri("/event/{id}", eventId).retrieve().body(InventoryResponse.class);
     }
 
     public InventoryResponse fallbackGetInventory(Long eventId, Throwable throwable) {

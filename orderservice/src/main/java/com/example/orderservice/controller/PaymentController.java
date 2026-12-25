@@ -33,8 +33,10 @@ public class PaymentController {
     }
 
     @PostMapping("/{orderId}/checkout")
-    public ResponseEntity<Map<String, String>> createCheckoutSession(@PathVariable Long orderId) {
-        Order order = orderService.getOrderById(orderId);
+    public ResponseEntity<Map<String, String>> createCheckoutSession(
+            @PathVariable Long orderId,
+            @RequestHeader("X-User-Email") String userEmail) {
+        Order order = orderService.getOrderByIdForUser(orderId, userEmail);
         if("PAID".equals(order.getStatus())) {
             throw new IllegalStateException("Order is already paid or invalid");
         }

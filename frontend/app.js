@@ -1,5 +1,5 @@
 // =============================================================================
-// EventTick Pro — Frontend Application
+// EventTick Pro — Poster-First Live Event Ticketing Application
 // API Gateway: http://localhost:8090
 // Keycloak:    http://localhost:8091 (realm: ticketing, client: ticketing-client)
 // =============================================================================
@@ -8,7 +8,6 @@ const API_BASE_URL = 'http://localhost:8090/api/v1';
 const ORDERS_API_URL = 'http://localhost:8090/orders';
 
 let keycloak = null;
-let activeCustomerId = 1;
 let currentEventPrice = 0;
 let currentMaxSeats = 10;
 let featuredEventId = 1;
@@ -18,7 +17,7 @@ let bookingTimeout = null;
 let lastFocusedElement = null;
 
 // ---------------------------------------------------------------------------
-// Helpers: Currency, Escaping & Friendly Error Parsing
+// Helpers: Currency, Escaping & Friendly Error Messages
 // ---------------------------------------------------------------------------
 function formatCurrency(amount) {
     if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
@@ -52,7 +51,7 @@ function hideNotification(elementId) {
     if (el) el.classList.add('hidden');
 }
 
-function getFriendlyErrorMessage(errText, defaultMsg = 'An unexpected error occurred. Please try again.') {
+function getFriendlyErrorMessage(errText, defaultMsg = 'Something went wrong. Please try again.') {
     if (!errText) return defaultMsg;
 
     try {
@@ -64,7 +63,7 @@ function getFriendlyErrorMessage(errText, defaultMsg = 'An unexpected error occu
             }
         }
     } catch (_) {
-        // Fallback to plain text checks
+        // Fallback to plain text handling
     }
 
     if (errText.includes('<html') || errText.includes('<!DOCTYPE') || errText.includes('whitelabel')) {
@@ -89,26 +88,95 @@ function setLoading(btn, loading, originalLabel) {
     }
 }
 
-function getCardGradient(id) {
-    const gradients = [
-        'linear-gradient(135deg, #0e7490 0%, #1e3a8a 100%)',
-        'linear-gradient(135deg, #4338ca 0%, #0f172a 100%)',
-        'linear-gradient(135deg, #047857 0%, #134e4a 100%)',
-        'linear-gradient(135deg, #be123c 0%, #4c0519 100%)',
-        'linear-gradient(135deg, #b45309 0%, #451a03 100%)'
+// ---------------------------------------------------------------------------
+// Per-Event Visual Identity & Storytelling Profiles
+// ---------------------------------------------------------------------------
+function getEventVisualProfile(event) {
+    const title = String(event?.event || '').toUpperCase();
+    const venueName = String(event?.venue?.name || '').toUpperCase();
+    const id = Math.abs(Number(event?.eventId) || 0);
+
+    if (title.includes('OPERA') || venueName.includes('OPERA') || title.includes('CLOUD NATIVE NIGHT')) {
+        return {
+            theme: 'night',
+            categoryKey: 'tech',
+            tag: 'Evening Showcase',
+            image: 'assets/event-opera-night.svg',
+            description: 'An atmospheric after-hours gathering beneath the velvet balconies of Hanoi Opera House — uniting candid engineering stories, live demos, and twilight hospitality.',
+            tagline: 'After-hours keynote salon & live demos under golden opera-house lights.',
+            highlights: ['Main Hall Session', 'Twilight Reception', 'Instant E-Pass']
+        };
+    }
+
+    if (title.includes('SUMMIT') || title.includes('JAVA') || title.includes('TECH') || title.includes('CONF') || title.includes('ARCHITECT')) {
+        return {
+            theme: 'summit',
+            categoryKey: 'tech',
+            tag: 'Flagship Summit',
+            image: 'assets/event-summit.svg',
+            description: 'Step into Vietnam\'s flagship architecture stage — deep-dive keynotes, real-world production postmortems, and hands-on sessions built for ambitious engineering teams.',
+            tagline: 'Full-day engineering keynotes, live architecture labs, and builder meetups.',
+            highlights: ['Keynote Stage', 'Live Q&A Sessions', 'Verified E-Pass']
+        };
+    }
+
+    if (title.includes('FEST') || title.includes('ROCK') || title.includes('CONCERT') || title.includes('EDM') || title.includes('MUSIC')) {
+        return {
+            theme: 'concert',
+            categoryKey: 'concert',
+            tag: 'Live Concert',
+            image: 'assets/event-festival.svg',
+            description: 'Electric stadium acoustics, soaring spotlights, and thousands of fans singing in unison. Lock in your section before the final wave of tickets disappears.',
+            tagline: 'High-energy stadium concert with full lighting production and live band.',
+            highlights: ['Main Arena Access', 'Doors Open 18:00', 'Instant E-Pass']
+        };
+    }
+
+    const fallbacks = [
+        {
+            theme: 'stage',
+            categoryKey: 'concert',
+            tag: 'Special Premiere',
+            image: 'assets/event-gala.svg',
+            description: 'An intimate live stage premiere designed for close-up storytelling, sculptural lighting, and an unforgettable evening from curtain rise to final encore.',
+            tagline: 'Curated theater premiere with sculptural lighting and intimate seating.',
+            highlights: ['Reserved Seating', 'Premiere Access', 'Verified E-Pass']
+        },
+        {
+            theme: 'concert',
+            categoryKey: 'concert',
+            tag: 'Live Experience',
+            image: 'assets/event-festival.svg',
+            description: 'Feel the pulse of a live crowd under sweeping spotlights. Reserve verified passes directly and step straight through the gate.',
+            tagline: 'Unforgettable live production with real-time seat confirmation.',
+            highlights: ['Live Stage', 'Fast Gate Entry', 'Verified E-Pass']
+        },
+        {
+            theme: 'night',
+            categoryKey: 'concert',
+            tag: 'Featured Evening',
+            image: 'assets/event-opera-night.svg',
+            description: 'A signature evening performance set inside a landmark venue. Experience crisp acoustics and warm ambience curated for discerning guests.',
+            tagline: 'Signature evening showcase inside a landmark cultural hall.',
+            highlights: ['Landmark Venue', 'Evening Program', 'Verified E-Pass']
+        },
+        {
+            theme: 'summit',
+            categoryKey: 'tech',
+            tag: 'Featured Event',
+            image: 'assets/event-summit.svg',
+            description: 'Join creators, leaders, and innovators for an inspiring live session featuring fresh perspectives and real-world showcases.',
+            tagline: 'Curated main-stage experience with live interactive sessions.',
+            highlights: ['Main Stage', 'Community Lounge', 'Verified E-Pass']
+        }
     ];
-    return gradients[Math.abs(Number(id) || 0) % gradients.length];
+
+    return fallbacks[id % fallbacks.length];
 }
 
-function detectEventCategory(title = '') {
-    const upper = title.toUpperCase();
-    if (upper.includes('SUMMIT') || upper.includes('JAVA') || upper.includes('CLOUD') || upper.includes('TECH') || upper.includes('CONF')) {
-        return { key: 'tech', label: 'TECH SUMMIT' };
-    }
-    if (upper.includes('FEST') || upper.includes('ROCK') || upper.includes('CONCERT') || upper.includes('EDM') || upper.includes('NIGHT')) {
-        return { key: 'concert', label: 'LIVE MUSIC' };
-    }
-    return { key: 'concert', label: 'LIVE EXPERIENCE' };
+function resolveVenueLabel(venue) {
+    if (!venue) return 'Main Venue';
+    return venue.address ? `${venue.name}, ${venue.address}` : venue.name;
 }
 
 function resolveAvailableSeats(event) {
@@ -152,16 +220,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.getElementById('user-name').textContent = username;
 
                 const roles = token.realm_access?.roles || [];
-                const isAdmin = roles.includes('ADMIN') || roles.includes('admin');
-                if (isAdmin) {
+                if (roles.includes('ADMIN') || roles.includes('admin')) {
                     document.getElementById('btn-nav-admin').style.display = 'inline-flex';
                 }
 
-                // Auto-bind seeded Customer ID from signed-in Keycloak user (1 = customer, 2 = admin)
-                activeCustomerId = (username === 'admin' || token.email === 'admin@example.com' || isAdmin) ? 2 : 1;
                 const identityBadge = document.getElementById('dev-active-identity');
                 if (identityBadge) {
-                    identityBadge.textContent = `${username} (Customer #${activeCustomerId})`;
+                    identityBadge.textContent = `${username} (${token.email || 'authenticated'})`;
                 }
             } else {
                 document.getElementById('btn-login').style.display = 'inline-flex';
@@ -169,10 +234,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
     } catch (e) {
-        console.warn('Keycloak unavailable — continuing in guest mode:', e.message);
+        console.warn('Keycloak unavailable — running in guest mode:', e.message);
     }
 
-    // 2. Auth Handlers
+    // 2. Auth Actions
     document.getElementById('btn-login').addEventListener('click', () => {
         if (keycloak) keycloak.login();
     });
@@ -196,21 +261,69 @@ document.addEventListener('DOMContentLoaded', async () => {
         return fetch(url, options);
     };
 
-    // 3. Dynamic Catalog & Hero Spotlight
+    // 3. Hero Spotlight + Interactive Lineup Switcher
+    const heroBanner = document.getElementById('hero-banner');
+    const heroBgImg = document.getElementById('hero-bg-img');
+    const heroLineup = document.getElementById('hero-lineup');
     const eventsGrid = document.getElementById('events-grid');
     const catalogCount = document.getElementById('catalog-count');
 
-    function syncHeroWithCatalog(events) {
-        if (!events || events.length === 0) return;
-        const featured = events.find(ev => resolveAvailableSeats(ev) > 0) || events[0];
-        featuredEventId = featured.eventId;
+    function renderHeroLineup(events) {
+        heroLineup.innerHTML = '';
+        events.slice(0, 4).forEach(ev => {
+            const profile = getEventVisualProfile(ev);
+            const seatsLeft = resolveAvailableSeats(ev);
+            const isActive = Number(ev.eventId) === Number(featuredEventId);
 
-        const seatsLeft = resolveAvailableSeats(featured);
-        document.getElementById('hero-title').textContent = featured.event || 'Featured Live Event';
-        document.getElementById('hero-venue').textContent = featured.venue?.name || 'Main Arena';
-        document.getElementById('hero-capacity').textContent = `${seatsLeft.toLocaleString('vi-VN')} seats available`;
-        document.getElementById('hero-price').textContent = `From ${formatCurrency(featured.ticketPrice)}`;
-        document.getElementById('hero-stub-id').textContent = `#EVT-${String(featured.eventId).padStart(2, '0')}`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `lineup-item${isActive ? ' active' : ''}`;
+            btn.setAttribute('data-theme', profile.theme);
+            btn.setAttribute('aria-pressed', String(isActive));
+            btn.innerHTML = `
+                <img class="lineup-thumb" src="${profile.image}" alt="" aria-hidden="true">
+                <span class="lineup-info">
+                    <span class="lineup-title">${escapeHtml(ev.event)}</span>
+                    <span class="lineup-meta">${escapeHtml(formatCurrency(ev.ticketPrice))} · ${seatsLeft > 0 ? seatsLeft.toLocaleString('vi-VN') + ' left' : 'Sold out'}</span>
+                </span>
+            `;
+            btn.addEventListener('click', () => selectFeaturedEvent(ev.eventId));
+            heroLineup.appendChild(btn);
+        });
+    }
+
+    function selectFeaturedEvent(eventId) {
+        const event = fetchedEvents.find(ev => Number(ev.eventId) === Number(eventId));
+        if (!event) return;
+
+        featuredEventId = event.eventId;
+        const profile = getEventVisualProfile(event);
+        const seatsLeft = resolveAvailableSeats(event);
+
+        heroBanner.setAttribute('data-theme', profile.theme);
+        if (heroBgImg.getAttribute('src') !== profile.image) {
+            heroBgImg.classList.add('is-switching');
+            setTimeout(() => {
+                heroBgImg.setAttribute('src', profile.image);
+                heroBgImg.classList.remove('is-switching');
+            }, 140);
+        }
+
+        document.getElementById('hero-category-label').textContent = profile.tag;
+        document.getElementById('hero-title').textContent = event.event || 'Featured Live Event';
+        document.getElementById('hero-desc').textContent = profile.description;
+        document.getElementById('hero-venue').textContent = resolveVenueLabel(event.venue);
+        document.getElementById('hero-capacity').textContent = seatsLeft > 0
+            ? `${seatsLeft.toLocaleString('vi-VN')} seats left`
+            : 'Sold out';
+        document.getElementById('hero-price').textContent = `From ${formatCurrency(event.ticketPrice)}`;
+
+        const highlightsEl = document.getElementById('hero-highlights');
+        highlightsEl.innerHTML = profile.highlights
+            .map(item => `<span class="highlight-chip">${escapeHtml(item)}</span>`)
+            .join('');
+
+        renderHeroLineup(fetchedEvents);
     }
 
     function applyFiltersAndRender() {
@@ -218,15 +331,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         const filtered = fetchedEvents.filter(ev => {
             const matchesQuery = !query
                 || (ev.event && ev.event.toLowerCase().includes(query))
-                || (ev.venue && ev.venue.name && ev.venue.name.toLowerCase().includes(query));
+                || (ev.venue?.name && ev.venue.name.toLowerCase().includes(query))
+                || (ev.venue?.address && ev.venue.address.toLowerCase().includes(query));
 
             if (!matchesQuery) return false;
-
-            if (activeCategory === 'available') {
-                return resolveAvailableSeats(ev) > 0;
-            }
+            if (activeCategory === 'available') return resolveAvailableSeats(ev) > 0;
             if (activeCategory === 'tech' || activeCategory === 'concert') {
-                return detectEventCategory(ev.event).key === activeCategory;
+                return getEventVisualProfile(ev).categoryKey === activeCategory;
             }
             return true;
         });
@@ -237,12 +348,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fetchAndRenderEvents = async () => {
         try {
             const response = await fetch(`${API_BASE_URL}/inventory/events`);
-            if (!response.ok) {
-                throw new Error(`Gateway returned HTTP ${response.status}`);
-            }
+            if (!response.ok) throw new Error(`Gateway returned HTTP ${response.status}`);
 
             fetchedEvents = await response.json();
-            syncHeroWithCatalog(fetchedEvents);
+            if (fetchedEvents.length > 0) {
+                const exists = fetchedEvents.some(ev => Number(ev.eventId) === Number(featuredEventId));
+                const initialId = exists
+                    ? featuredEventId
+                    : (fetchedEvents.find(ev => resolveAvailableSeats(ev) > 0) || fetchedEvents[0]).eventId;
+                selectFeaturedEvent(initialId);
+            }
             applyFiltersAndRender();
         } catch (error) {
             catalogCount.textContent = '0';
@@ -253,8 +368,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <line x1="12" y1="8" x2="12" y2="12"></line>
                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                     </svg>
-                    <p style="color: var(--error); font-weight: 600;">Unable to load live event catalog (${escapeHtml(error.message)})</p>
-                    <p style="font-size: 0.86rem;">Ensure API Gateway (:8090) and Inventory Service (:8080) are running.</p>
+                    <p style="color: var(--error); font-weight: 600;">Unable to load live events (${escapeHtml(error.message)})</p>
+                    <p style="font-size: 0.86rem;">Verify that API Gateway (:8090) and Inventory Service (:8080) are running.</p>
                 </div>`;
         }
     };
@@ -278,13 +393,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <p>No events matched your current filter.</p>
+                    <p>No events matched your search or filter.</p>
                 </div>`;
             return;
         }
 
         eventsGrid.innerHTML = '';
         events.forEach(event => {
+            const profile = getEventVisualProfile(event);
             const seatsLeft = resolveAvailableSeats(event);
             const totalSeats = resolveTotalSeats(event, seatsLeft);
             const ratioPercent = seatsLeft <= 0
@@ -298,31 +414,30 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? 'SOLD OUT'
                 : `${seatsLeft.toLocaleString('vi-VN')} LEFT`;
 
-            const categoryInfo = detectEventCategory(event.event || '');
-            const gradient = getCardGradient(event.eventId);
-            const venueName = event.venue?.name || 'Main Venue';
-
             const card = document.createElement('article');
             card.className = 'event-card';
+            card.setAttribute('data-theme', profile.theme);
             card.innerHTML = `
-                <div class="event-card-banner" style="background: ${gradient}">
-                    <div class="event-card-top">
-                        <span class="event-category-tag">${categoryInfo.label}</span>
+                <div class="event-card-media" onclick="openBookingModal(${Number(event.eventId)}, this)">
+                    <img class="event-poster-img" src="${profile.image}" alt="${escapeHtml(event.event)}" loading="lazy">
+                    <div class="event-media-scrim" aria-hidden="true"></div>
+                    <div class="event-media-top">
+                        <span class="event-category-tag">${escapeHtml(profile.tag)}</span>
                         <span class="event-stock-badge ${badgeClass}">${badgeLabel}</span>
                     </div>
-                    <span class="event-id-chip">EVENT #${escapeHtml(event.eventId)}</span>
                 </div>
                 <div class="event-card-body">
                     <h3 class="event-card-title">${escapeHtml(event.event)}</h3>
+                    <p class="event-card-tagline">${escapeHtml(profile.tagline)}</p>
                     <p class="event-card-venue">
                         <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                             <circle cx="12" cy="10" r="3"></circle>
                         </svg>
-                        <span>${escapeHtml(venueName)}</span>
+                        <span>${escapeHtml(resolveVenueLabel(event.venue))}</span>
                     </p>
                     <div class="capacity-meta">
-                        <span>Seat Availability</span>
+                        <span>Seats remaining</span>
                         <span class="mono-value">${seatsLeft.toLocaleString('vi-VN')} / ${totalSeats.toLocaleString('vi-VN')}</span>
                     </div>
                     <div class="capacity-progress-bar" role="progressbar" aria-valuenow="${seatsLeft}" aria-valuemin="0" aria-valuemax="${totalSeats}" aria-label="Remaining seats for ${escapeHtml(event.event)}">
@@ -330,11 +445,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                     <div class="event-card-footer">
                         <div class="price-block">
-                            <span class="price-caption">Ticket Price</span>
+                            <span class="price-caption">From</span>
                             <span class="event-price">${formatCurrency(event.ticketPrice)}</span>
                         </div>
                         <button type="button" class="btn-book-card" onclick="openBookingModal(${Number(event.eventId)}, this)" ${isSoldOut ? 'disabled' : ''}>
-                            <span>${isSoldOut ? 'Sold Out' : 'Book Ticket'}</span>
+                            <span>${isSoldOut ? 'Sold Out' : 'Reserve Pass'}</span>
                         </button>
                     </div>
                 </div>
@@ -345,7 +460,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await fetchAndRenderEvents();
 
-    // 4. Search & Category Filter Events
+    // 4. Search & Category Filter Listeners
     document.getElementById('search-input').addEventListener('input', applyFiltersAndRender);
 
     const pillButtons = document.querySelectorAll('.pill-btn');
@@ -391,7 +506,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         activateTab('explore-section');
     });
 
-    // 6. Accessible Booking Modal
+    // 6. Event-Themed Booking Pass Modal
     const bookingModal = document.getElementById('booking-modal');
     const bookingForm = document.getElementById('booking-form');
 
@@ -405,13 +520,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!res.ok) throw new Error('Could not retrieve latest seat inventory for this event.');
 
             const eventData = await res.json();
+            const profile = getEventVisualProfile(eventData);
             const seatsLeft = resolveAvailableSeats(eventData);
 
             currentEventPrice = Number(eventData.ticketPrice) || 0;
             currentMaxSeats = Math.max(1, Math.min(10, seatsLeft));
 
-            document.getElementById('modal-event-title').textContent = eventData.event || `Event #${eventId}`;
-            document.getElementById('modal-event-venue').textContent = eventData.venue?.name || 'Venue';
+            bookingModal.setAttribute('data-theme', profile.theme);
+            document.getElementById('modal-poster-img').setAttribute('src', profile.image);
+            document.getElementById('modal-category-tag').textContent = profile.tag;
+            document.getElementById('modal-event-title').textContent = eventData.event || `Event #${safeEventId}`;
+            document.getElementById('modal-event-venue').textContent = resolveVenueLabel(eventData.venue);
             document.getElementById('modal-ticket-price').textContent = formatCurrency(currentEventPrice);
             document.getElementById('modal-event-left').textContent = `${seatsLeft.toLocaleString('vi-VN')} seats left`;
             document.getElementById('book-event-id').value = safeEventId;
@@ -422,7 +541,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const submitBtn = document.getElementById('btn-book');
             submitBtn.disabled = seatsLeft <= 0;
-            submitBtn.textContent = seatsLeft <= 0 ? 'Sold Out' : 'Confirm Reservation';
+            submitBtn.textContent = seatsLeft <= 0 ? 'Sold Out' : 'Confirm & Lock Seats';
 
             updateTotalPrice();
 
@@ -430,7 +549,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.body.classList.add('modal-open');
             document.getElementById('btn-modal-close').focus();
         } catch (err) {
-            alert(`Unable to open booking modal: ${err.message}`);
+            alert(`Unable to open reservation pass: ${err.message}`);
         }
     };
 
@@ -482,34 +601,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        const userId = activeCustomerId;
         const eventId = parseInt(document.getElementById('book-event-id').value, 10);
         const ticketCount = parseInt(document.getElementById('ticket-count').value, 10);
 
         const submitBtn = document.getElementById('btn-book');
-        setLoading(submitBtn, true, 'Confirm Reservation');
+        setLoading(submitBtn, true, 'Confirm & Lock Seats');
         hideNotification('booking-message');
 
         try {
             const response = await fetchWithAuth(`${API_BASE_URL}/booking`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId, eventId, ticketCount })
+                body: JSON.stringify({ eventId, ticketCount })
             });
 
             if (!response.ok) {
                 const errText = await response.text();
-                throw new Error(getFriendlyErrorMessage(errText, 'Reservation failed. Verify Customer ID and seat availability.'));
+                throw new Error(getFriendlyErrorMessage(errText, 'Reservation failed. Verify seat availability and login status.'));
             }
 
             await response.json();
             showNotification(
                 'booking-message',
-                'Reservation queued via Transactional Outbox! Opening My Orders so you can complete payment...',
+                'Seats reserved! Redirecting to My Orders so you can complete payment...',
                 'success'
             );
 
-            // Wait slightly so Outbox worker (5s fixedRate) can publish to OrderService
             bookingTimeout = setTimeout(async () => {
                 await fetchAndRenderEvents();
                 window.closeModal();
@@ -518,29 +635,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (error) {
             showNotification('booking-message', error.message, 'error');
         } finally {
-            setLoading(submitBtn, false, 'Confirm Reservation');
+            setLoading(submitBtn, false, 'Confirm & Lock Seats');
         }
     });
 
-    // 7. My Orders Ledger (Auto-bound to authenticated user)
+    // 7. My Orders Ledger (E-Ticket Pass Cards)
     const fetchOrdersBtn = document.getElementById('btn-fetch-orders');
     const ordersList = document.getElementById('orders-list');
 
     async function loadOrdersForCurrentUser() {
-        const userId = activeCustomerId;
         hideNotification('orders-feedback');
         setLoading(fetchOrdersBtn, true, 'Refresh Orders');
         ordersList.innerHTML = `
             <div class="loading-state">
                 <div class="spinner" aria-hidden="true"></div>
-                <p>Loading your booked orders...</p>
+                <p>Loading your booked passes...</p>
             </div>`;
 
         try {
-            const response = await fetchWithAuth(`${ORDERS_API_URL}/history?CustomerID=${encodeURIComponent(userId)}`);
+            const response = await fetchWithAuth(`${ORDERS_API_URL}/history`);
             if (!response.ok) {
                 const errText = await response.text();
-                throw new Error(getFriendlyErrorMessage(errText, 'Could not fetch your orders. Please ensure you are signed in.'));
+                throw new Error(getFriendlyErrorMessage(errText, 'Could not load your orders. Please ensure you are signed in.'));
             }
 
             const orders = await response.json();
@@ -549,8 +665,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!orders || orders.length === 0) {
                 ordersList.innerHTML = `
                     <div class="empty-state">
-                        <p>You don't have any booked orders yet.</p>
-                        <p style="font-size: 0.84rem;">Note: newly booked orders appear within ~5 seconds via the Kafka Outbox worker. Click Refresh Orders to update.</p>
+                        <p>You do not have any booked passes yet.</p>
+                        <p style="font-size: 0.84rem;">Newly reserved tickets appear within a few seconds. Click Refresh Orders to check again.</p>
                     </div>`;
                 return;
             }
@@ -568,20 +684,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const matchedEvent = fetchedEvents.find(ev => Number(ev.eventId) === Number(order.eventId));
                 const eventTitle = matchedEvent ? matchedEvent.event : `Event #${order.eventId}`;
+                const profile = getEventVisualProfile(matchedEvent || { eventId: order.eventId });
 
                 const card = document.createElement('div');
                 card.className = 'order-item';
+                card.setAttribute('data-theme', profile.theme);
                 card.innerHTML = `
+                    <img class="order-thumb" src="${profile.image}" alt="${escapeHtml(eventTitle)}" loading="lazy">
                     <div class="order-info">
                         <div class="order-title-row">
-                            <strong>Order #${escapeHtml(order.id)} — ${escapeHtml(eventTitle)}</strong>
+                            <strong>${escapeHtml(eventTitle)}</strong>
                             <span class="order-status-badge ${statusClass}">${statusLabel}</span>
                         </div>
                         <div class="order-meta-row">
+                            <span>Pass <strong class="mono-value">#${escapeHtml(order.id)}</strong></span>
                             <span>Tickets: <strong class="mono-value">${escapeHtml(order.ticketCount)}</strong></span>
-                            <span>Total: <strong class="mono-value text-primary">${totalFormatted}</strong></span>
-                            <span class="order-date">Placed: ${escapeHtml(dateFormatted)}</span>
+                            <span>Total: <strong class="mono-value">${totalFormatted}</strong></span>
                         </div>
+                        <span class="order-date">Reserved: ${escapeHtml(dateFormatted)}</span>
                     </div>
                     <div class="order-actions">
                         ${!isPaid ? `
@@ -589,7 +709,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <span>Pay with Stripe</span>
                             </button>
                             <button type="button" class="btn-danger" id="cancel-btn-${Number(order.id)}" onclick="cancelOrder(${Number(order.id)})">
-                                <span>Cancel Order</span>
+                                <span>Cancel</span>
                             </button>
                         ` : ''}
                     </div>
@@ -608,7 +728,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     window.cancelOrder = async (orderId) => {
         const btn = document.getElementById(`cancel-btn-${orderId}`);
-        if (!confirm(`Cancel Order #${orderId}? Seat capacity will be restored immediately.`)) return;
+        if (!confirm(`Cancel Order #${orderId}? Your seats will be released immediately.`)) return;
 
         if (btn) {
             btn.disabled = true;
@@ -621,14 +741,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const errText = await res.text();
                 throw new Error(getFriendlyErrorMessage(errText, 'Failed to cancel order.'));
             }
-            showNotification('orders-feedback', `Order #${orderId} cancelled and seat capacity restored.`, 'success');
-            fetchOrdersBtn.click();
+            showNotification('orders-feedback', `Order #${orderId} cancelled and seats restored.`, 'success');
+            loadOrdersForCurrentUser();
             await fetchAndRenderEvents();
         } catch (err) {
             showNotification('orders-feedback', err.message, 'error');
             if (btn) {
                 btn.disabled = false;
-                btn.textContent = 'Cancel Order';
+                btn.textContent = 'Cancel';
             }
         }
     };
@@ -639,7 +759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.disabled = true;
             btn.textContent = 'Redirecting...';
         }
-        showNotification('orders-feedback', 'Creating secure Stripe Checkout session...', 'info');
+        showNotification('orders-feedback', 'Opening secure Stripe Checkout...', 'info');
 
         try {
             const response = await fetchWithAuth(`${ORDERS_API_URL}/${orderId}/checkout`, {
@@ -656,7 +776,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (data.checkoutUrl) {
                 window.location.href = data.checkoutUrl;
             } else {
-                throw new Error('Payment server did not return a valid checkout URL.');
+                throw new Error('Payment server did not return a checkout URL.');
             }
         } catch (err) {
             showNotification('orders-feedback', `Payment Error: ${err.message}`, 'error');
@@ -667,17 +787,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     };
 
-    // 8. Developer Sandbox Drawer
+    // 8. Developer Sandbox Popover Toggle
     window.toggleDevDrawer = () => {
         const drawer = document.getElementById('dev-drawer');
         const headerBtn = document.getElementById('btn-dev-header');
-        const isCollapsed = drawer.classList.toggle('collapsed');
+        const isHidden = drawer.classList.toggle('hidden');
         if (headerBtn) {
-            headerBtn.setAttribute('aria-expanded', String(!isCollapsed));
+            headerBtn.setAttribute('aria-expanded', String(!isHidden));
         }
     };
 
-    // 9. Admin Management Console
+    // 9. Admin Event Management Console
     const adminActionSelect = document.getElementById('admin-action-select');
     const adminForm = document.getElementById('admin-form');
 
@@ -762,7 +882,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     adminActionSelect.dispatchEvent(new Event('change'));
 
-    // Auto-open My Orders tab when returning from Stripe success/cancel pages (#orders)
     if (window.location.hash === '#orders' && keycloak && keycloak.authenticated) {
         activateTab('orders-section');
     }

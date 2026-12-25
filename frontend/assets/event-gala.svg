@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-gala" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06040f"/>
+      <stop offset="52%" stop-color="#140c2b"/>
+      <stop offset="100%" stop-color="#2a1647"/>
+    </linearGradient>
+    <radialGradient id="gala-halo" cx="72%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.52"/>
+      <stop offset="40%" stop-color="#7c3aed" stop-opacity="0.24"/>
+      <stop offset="78%" stop-color="#2e1065" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#06040f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#6d28d9" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="gala-vignette" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#05030c" stop-opacity="0.88"/>
+      <stop offset="48%" stop-color="#05030c" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#05030c" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="gala-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg-gala)"/>
+  <ellipse cx="1150" cy="410" rx="640" ry="370" fill="url(#gala-halo)"/>
+
+  <!-- Sculptural concentric stage light rings -->
+  <g fill="none" stroke="url(#gold-rim)">
+    <circle cx="1150" cy="420" r="340" stroke-width="2" stroke-opacity="0.32"/>
+    <circle cx="1150" cy="420" r="265" stroke-width="3" stroke-opacity="0.52"/>
+    <circle cx="1150" cy="420" r="190" stroke-width="4" stroke-opacity="0.72"/>
+    <circle cx="1150" cy="420" r="120" stroke-width="2.5" stroke-opacity="0.88"/>
+  </g>
+  <circle cx="1150" cy="420" r="120" fill="#a78bfa" opacity="0.16" filter="url(#gala-glow)"/>
+
+  <!-- Sweeping architectural side curtains -->
+  <path d="M1430,0 L1600,0 L1600,900 L1375,900 C1450,620 1475,300 1430,0 Z" fill="#120926" opacity="0.92"/>
+  <path d="M1375,900 C1450,620 1475,300 1430,0" fill="none" stroke="#c4b5fd" stroke-opacity="0.32" stroke-width="2"/>
+
+  <!-- Stepped contemporary stage plinth -->
+  <ellipse cx="1150" cy="655" rx="440" ry="38" fill="#1e133b"/>
+  <ellipse cx="1150" cy="655" rx="440" ry="38" fill="none" stroke="#a78bfa" stroke-opacity="0.48" stroke-width="1.5"/>
+  <ellipse cx="1150" cy="638" rx="310" ry="26" fill="#2b1b54"/>
+  <ellipse cx="1150" cy="638" rx="310" ry="26" fill="none" stroke="#fde68a" stroke-opacity="0.52" stroke-width="1.5"/>
+  <ellipse cx="1150" cy="624" rx="185" ry="16" fill="#3a246e"/>
+  <ellipse cx="1150" cy="624" rx="185" ry="16" fill="none" stroke="#fde68a" stroke-opacity="0.72" stroke-width="2"/>
+
+  <!-- Subtle floor & audience depth -->
+  <rect x="0" y="695" width="1600" height="205" fill="#06040f"/>
+  <path d="M0,795 C80,765 150,768 220,802 C295,758 375,760 445,802 C525,756 610,758 680,804 C760,758 845,760 920,804 C1000,758 1085,762 1158,804 C1240,758 1330,760 1405,804 C1475,768 1545,768 1600,796 L1600,900 L0,900 Z" fill="#030208"/>
+
+  <!-- Left readability vignette -->
+  <rect width="1600" height="900" fill="url(#gala-vignette)"/>
+</svg>

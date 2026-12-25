@@ -6,10 +6,8 @@ import com.example.bookingservice.service.BookingService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -22,7 +20,7 @@ public class BookingController {
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json", path = "/booking")
-    public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody BookingRequest bookingRequest) {
-        return ResponseEntity.ok(bookingService.createBooking(bookingRequest));
+    public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody BookingRequest bookingRequest,@RequestHeader("X-User-Email") String userEmail) {
+        return ResponseEntity.ok(bookingService.createBooking(bookingRequest,userEmail));
     }
 }

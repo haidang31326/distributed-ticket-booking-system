@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-fest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070208"/>
+      <stop offset="48%" stop-color="#1b0612"/>
+      <stop offset="100%" stop-color="#360918"/>
+    </linearGradient>
+    <radialGradient id="fest-core" cx="72%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.58"/>
+      <stop offset="35%" stop-color="#e11d48" stop-opacity="0.32"/>
+      <stop offset="70%" stop-color="#7c1d2b" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#070208" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam-rose" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af" stop-opacity="0.55"/>
+      <stop offset="65%" stop-color="#fb7185" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fest-vignette" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#060208" stop-opacity="0.88"/>
+      <stop offset="48%" stop-color="#060208" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#060208" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fest-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="fest-haze" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="32"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg-fest)"/>
+  <ellipse cx="1140" cy="490" rx="680" ry="380" fill="url(#fest-core)"/>
+
+  <!-- Volumetric crossing concert beams -->
+  <g filter="url(#fest-blur)">
+    <polygon points="820,40 885,40 1280,760 1040,760" fill="url(#beam-rose)"/>
+    <polygon points="1040,40 1120,40 860,760 660,760" fill="url(#beam-gold)"/>
+    <polygon points="1220,40 1295,40 1480,760 1240,760" fill="url(#beam-rose)"/>
+    <polygon points="1420,40 1495,40 1120,760 920,760" fill="url(#beam-gold)" opacity="0.8"/>
+  </g>
+
+  <!-- Overhead stadium lighting rig truss -->
+  <g stroke="#f43f5e" stroke-opacity="0.38" stroke-width="2">
+    <line x1="650" y1="68" x2="1580" y2="68"/>
+    <line x1="650" y1="108" x2="1580" y2="108"/>
+    <line x1="700" y1="68" x2="740" y2="108"/><line x1="780" y1="68" x2="740" y2="108"/>
+    <line x1="860" y1="68" x2="900" y2="108"/><line x1="940" y1="68" x2="900" y2="108"/>
+    <line x1="1020" y1="68" x2="1060" y2="108"/><line x1="1100" y1="68" x2="1060" y2="108"/>
+    <line x1="1180" y1="68" x2="1220" y2="108"/><line x1="1260" y1="68" x2="1220" y2="108"/>
+    <line x1="1340" y1="68" x2="1380" y2="108"/><line x1="1420" y1="68" x2="1380" y2="108"/>
+    <line x1="1500" y1="68" x2="1540" y2="108"/>
+  </g>
+
+  <!-- Bright stage rig lamp heads -->
+  <g fill="#ffe4e6">
+    <circle cx="850" cy="112" r="8"/><circle cx="1075" cy="112" r="9"/>
+    <circle cx="1255" cy="112" r="8"/><circle cx="1455" cy="112" r="9"/>
+  </g>
+  <g fill="#fef3c7" opacity="0.9">
+    <circle cx="965" cy="112" r="6"/><circle cx="1165" cy="112" r="6"/><circle cx="1355" cy="112" r="6"/>
+  </g>
+
+  <!-- Glowing LED stage wall bars -->
+  <g fill="#fb7185" opacity="0.28">
+    <rect x="860" y="340" width="22" height="240" rx="11"/>
+    <rect x="910" y="290" width="22" height="290" rx="11"/>
+    <rect x="960" y="370" width="22" height="210" rx="11"/>
+    <rect x="1010" y="260" width="22" height="320" rx="11"/>
+    <rect x="1060" y="310" width="22" height="270" rx="11"/>
+    <rect x="1110" y="235" width="22" height="345" rx="11"/>
+    <rect x="1160" y="320" width="22" height="260" rx="11"/>
+    <rect x="1210" y="270" width="22" height="310" rx="11"/>
+    <rect x="1260" y="355" width="22" height="225" rx="11"/>
+    <rect x="1310" y="295" width="22" height="285" rx="11"/>
+    <rect x="1360" y="345" width="22" height="235" rx="11"/>
+  </g>
+
+  <!-- Atmospheric stage mist layer -->
+  <g filter="url(#fest-haze)" opacity="0.5">
+    <ellipse cx="1020" cy="600" rx="360" ry="90" fill="#fb7185"/>
+    <ellipse cx="1300" cy="620" rx="320" ry="85" fill="#f59e0b"/>
+  </g>
+
+  <!-- Dense silhouetted crowd wave & raised hands -->
+  <path d="M0,765 C38,740 62,742 90,765 C115,720 140,705 160,745 C185,738 220,735 250,768 C275,715 305,710 322,748 C355,735 395,742 428,770 C460,722 492,700 510,748 C545,735 580,740 612,768 C648,712 678,708 698,746 C730,735 772,732 806,765 C840,715 865,692 885,738 C915,725 948,735 975,762 C1008,706 1032,690 1052,735 C1085,718 1122,728 1152,758 C1185,708 1212,688 1232,732 C1268,722 1300,732 1330,762 C1360,708 1388,698 1408,738 C1440,722 1478,730 1508,758 C1540,718 1575,722 1600,750 L1600,900 L0,900 Z" fill="#09020a"/>
+  <path d="M0,828 C55,795 110,798 158,832 C215,786 285,790 342,832 C408,782 480,785 545,834 C612,788 688,790 755,834 C828,784 908,786 978,832 C1048,782 1135,785 1205,834 C1278,786 1358,788 1428,834 C1492,796 1552,796 1600,826 L1600,900 L0,900 Z" fill="#040105"/>
+
+  <!-- Left readability vignette -->
+  <rect width="1600" height="900" fill="url(#fest-vignette)"/>
+</svg>

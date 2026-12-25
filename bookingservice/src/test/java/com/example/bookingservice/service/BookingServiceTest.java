@@ -49,7 +49,6 @@ public class BookingServiceTest {
     @Test
     void testCreateBooking_Success() {
         BookingRequest request = new BookingRequest();
-        request.setUserId(1L);
         request.setEventId(1L);
         request.setTicketCount(2L);
 
@@ -73,10 +72,10 @@ public class BookingServiceTest {
         mockVenue.setTotalCapacity(40000L);
         mockInventory.setVenue(mockVenue);
 
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.findByEmail("test@gmail.com")).thenReturn(Optional.of(mockCustomer));
         when(inventoryServiceClient.getInventory(1L)).thenReturn(mockInventory);
 
-        BookingResponse response = bookingService.createBooking(request);
+        BookingResponse response = bookingService.createBooking(request, "test@gmail.com");
 
         assertNotNull(response);
         assertEquals(1L, response.getUserId());
@@ -90,14 +89,13 @@ public class BookingServiceTest {
     @Test
     void testCreateBooking_UserNotFound_ThrowsException() {
         BookingRequest request = new BookingRequest();
-        request.setUserId(99L);
         request.setEventId(1L);
         request.setTicketCount(2L);
 
-        when(customerRepository.findById(99L)).thenReturn(Optional.empty());
+        when(customerRepository.findByEmail("missing@gmail.com")).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> {
-            bookingService.createBooking(request);
+            bookingService.createBooking(request, "missing@gmail.com");
         });
 
         verify(kafkaTemplate, never()).send(anyString(), any(BookingEvent.class));
@@ -107,7 +105,6 @@ public class BookingServiceTest {
     @Test
     void testCreateBooking_NotEnoughInventory_ThrowsException() {
         BookingRequest request = new BookingRequest();
-        request.setUserId(1L);
         request.setEventId(1L);
         request.setTicketCount(50L);
 
@@ -117,7 +114,7 @@ public class BookingServiceTest {
         mockCustomer.setEmail("test@gmail.com");
         mockCustomer.setAddress("Hanoi");
 
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.findByEmail("test@gmail.com")).thenReturn(Optional.of(mockCustomer));
 
         InventoryResponse mockInventory = new InventoryResponse();
         mockInventory.setCapacity(100L);
@@ -141,7 +138,7 @@ public class BookingServiceTest {
         when(inventoryServiceClient.getInventory(1L)).thenReturn(mockInventory);
 
         assertThrows(NotEnoughInventoryException.class, () -> {
-            bookingService.createBooking(request);
+            bookingService.createBooking(request, "test@gmail.com");
         });
 
         verify(kafkaTemplate, never()).send(anyString(), any(BookingEvent.class));

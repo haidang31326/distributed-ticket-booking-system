@@ -2,16 +2,20 @@ package com.example.orderservice.service;
 
 import com.example.bookingservice.event.BookingEvent;
 import com.example.orderservice.client.InventoryServiceClient;
+import com.example.orderservice.entity.Customer;
 import com.example.orderservice.entity.Order;
+import com.example.orderservice.repository.CustomerRepository;
 import com.example.orderservice.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
@@ -22,13 +26,15 @@ import static org.mockito.Mockito.when;
 class OrderServiceTest {
     private OrderRepository orderRepository;
     private InventoryServiceClient inventoryServiceClient;
+    private CustomerRepository customerRepository;
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
         orderRepository = mock(OrderRepository.class);
         inventoryServiceClient = mock(InventoryServiceClient.class);
-        orderService = new OrderService(orderRepository, inventoryServiceClient);
+        customerRepository = mock(CustomerRepository.class);
+        orderService = new OrderService(orderRepository, inventoryServiceClient, customerRepository);
         when(inventoryServiceClient.updateEventCapacity(anyLong(), anyLong()))
                 .thenReturn(ResponseEntity.ok().build());
         when(inventoryServiceClient.restoreEventCapacity(anyLong(), anyLong()))
@@ -71,12 +77,83 @@ class OrderServiceTest {
                 .ticketCount(3L)
                 .totalPrice(new BigDecimal("147.00"))
                 .build();
+        Customer customer = Customer.builder()
+                .id(1L)
+                .email("customer@example.com")
+                .build();
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(customerRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer));
 
-        orderService.cancelOrder(10L);
+        orderService.cancelOrder(10L, "customer@example.com");
 
         verify(orderRepository).delete(order);
         verify(inventoryServiceClient).restoreEventCapacity(2L, 3L);
+    }
+
+    @Test
+    void cancelOrder_throwsWhenOrderBelongsToAnotherCustomer() {
+        Order order = Order.builder()
+                .id(10L)
+                .customerId(1L)
+                .eventId(2L)
+                .ticketCount(3L)
+                .status("PENDING")
+                .build();
+        Customer otherCustomer = Customer.builder()
+                .id(2L)
+                .email("admin@example.com")
+                .build();
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(customerRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(otherCustomer));
+
+        assertThatThrownBy(() -> orderService.cancelOrder(10L, "admin@example.com"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("permission");
+
+        verify(orderRepository, never()).delete(any());
+    }
+
+    @Test
+    void getAllOrder_resolvesCustomerByEmail() {
+        Customer customer = Customer.builder()
+                .id(1L)
+                .email("customer@example.com")
+                .build();
+        Order order = Order.builder()
+                .id(15L)
+                .customerId(1L)
+                .eventId(2L)
+                .ticketCount(1L)
+                .totalPrice(new BigDecimal("49.00"))
+                .status("PENDING")
+                .build();
+        when(customerRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer));
+        when(orderRepository.findAllByCustomerId(1L)).thenReturn(List.of(order));
+
+        var responses = orderService.getAllOrder("customer@example.com");
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).getId()).isEqualTo(15L);
+        verify(orderRepository).findAllByCustomerId(1L);
+    }
+
+    @Test
+    void getOrderByIdForUser_throwsWhenOrderBelongsToAnotherCustomer() {
+        Order order = Order.builder()
+                .id(10L)
+                .customerId(1L)
+                .status("PENDING")
+                .build();
+        Customer otherCustomer = Customer.builder()
+                .id(2L)
+                .email("admin@example.com")
+                .build();
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(customerRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(otherCustomer));
+
+        assertThatThrownBy(() -> orderService.getOrderByIdForUser(10L, "admin@example.com"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("permission");
     }
 
     @Test

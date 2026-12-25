@@ -45,4 +45,14 @@ public class GlobalExceptionHandler {
         body.put("status",HttpStatus.BAD_REQUEST.value());
         return new ResponseEntity<>(body,HttpStatus.BAD_REQUEST);
     }
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> handleUserNotFoundException(UserNotFoundException ex) {
+
+        Map<String,Object> body = new HashMap<>();
+        body.put("error","Customer Not Found Error");
+        body.put("message",ex.getMessage());
+        body.put("status",HttpStatus.NOT_FOUND.value());
+
+        return new ResponseEntity<>(body,HttpStatus.NOT_FOUND);
+    }
 }

@@ -79,11 +79,10 @@ class OutboxAndCircuitBreakerTest {
 
         // 3. Create Booking
         BookingRequest request = new BookingRequest();
-        request.setUserId(1L);
         request.setEventId(101L);
         request.setTicketCount(2L);
 
-        BookingResponse response = bookingService.createBooking(request);
+        BookingResponse response = bookingService.createBooking(request,customer.getEmail());
 
         // 4. Verify OutboxEvent saved in PENDING state inside Transaction
         List<OutboxEvent> pendingEvents = outboxRepository.findByStatus("PENDING");

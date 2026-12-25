@@ -32,7 +32,7 @@ public class InventoryServiceClient {
 
     @CircuitBreaker(name = "inventoryService", fallbackMethod = "fallbackRestoreEventCapacity")
     public ResponseEntity<Void> restoreEventCapacity(Long eventId, Long ticketCount) {
-        return restClientConfig.put().uri("/event/{id}/capacity/{count}", eventId, ticketCount).retrieve().
+        return restClientConfig.put().uri("/event/{id}/restore/{count}", eventId, ticketCount).retrieve().
                 toBodilessEntity();
     }
 

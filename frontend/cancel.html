@@ -6,19 +6,17 @@
     <title>Checkout Cancelled | EventTick Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-canvas: #020617;
-            --bg-card: #0e1324;
-            --primary: #06b6d4;
+            --bg-canvas: #05070e;
+            --bg-surface: #0d111d;
             --warning: #fbbf24;
             --warning-bg: rgba(245, 158, 11, 0.14);
             --warning-border: rgba(251, 191, 36, 0.35);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border-subtle: rgba(148, 163, 184, 0.2);
-            --focus-ring: #38bdf8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -30,21 +28,20 @@
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
-            background-image: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
         }
         .status-card {
-            background-color: var(--bg-card);
+            background-color: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            border-radius: 22px;
+            border-radius: 24px;
             padding: 2.75rem 2.25rem;
             max-width: 480px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.8);
         }
         .icon-badge {
-            width: 80px;
-            height: 80px;
+            width: 78px;
+            height: 78px;
             border-radius: 50%;
             background: var(--warning-bg);
             border: 1px solid var(--warning-border);
@@ -55,8 +52,9 @@
             margin-bottom: 1.5rem;
         }
         h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.9rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.85rem;
+            letter-spacing: -0.025em;
             margin-bottom: 0.65rem;
         }
         p {
@@ -66,22 +64,22 @@
             margin-bottom: 2rem;
         }
         .btn-primary {
-            min-height: 46px;
+            min-height: 48px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #22d3ee 0%, var(--primary) 100%);
-            color: #020617;
+            background-color: #f8fafc;
+            color: #05070e;
             text-decoration: none;
             padding: 0.8rem 1.85rem;
-            border-radius: 12px;
+            border-radius: 9999px;
             font-weight: 700;
             font-size: 0.95rem;
             transition: transform 0.2s ease;
         }
         .btn-primary:hover { transform: translateY(-1px); }
         .btn-primary:focus-visible {
-            outline: 2px solid var(--focus-ring);
+            outline: 2px solid var(--warning);
             outline-offset: 2px;
         }
     </style>
@@ -89,14 +87,14 @@
 <body>
     <main class="status-card">
         <div class="icon-badge" aria-hidden="true">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="15" y1="9" x2="9" y2="15"></line>
                 <line x1="9" y1="9" x2="15" y2="15"></line>
             </svg>
         </div>
         <h1>Checkout Paused</h1>
-        <p>Your Stripe payment was cancelled before completion. Your pending ticket reservation is still saved — you can resume payment or cancel the reservation from My Orders.</p>
+        <p>Your payment was cancelled before completion. Your reserved seats are still held in My Orders — you can resume checkout or cancel anytime.</p>
         <a href="index.html#orders" class="btn-primary">Return to My Orders</a>
     </main>
 </body>

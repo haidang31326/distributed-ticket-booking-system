@@ -12,9 +12,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class BookingRequest {
-    @NotNull(message = "userId is required")
-    @Positive(message = "userId must be positive")
-    private Long userId;
 
     @NotNull(message = "eventId is required")
     @Positive(message = "eventId must be positive")
