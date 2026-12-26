@@ -1,5 +1,6 @@
 package com.dang.microservices.service;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import com.dang.microservices.repository.EventRepository;
 import com.dang.microservices.repository.VenueRepository;
 import com.dang.microservices.entity.Event;
@@ -9,22 +10,24 @@ import com.dang.microservices.exception.VenueNotFoundException;
 import com.dang.microservices.response.EventInventoryResponse;
 import com.dang.microservices.response.VenueInventoryResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class InventoryService {
-    private VenueRepository venueRepository;
-    private EventRepository eventRepository;
+    private final VenueRepository venueRepository;
+    private final EventRepository eventRepository;
+    private final TransactionTemplate transactionTemplate;
+    private final static int MAX_RETRIES = 3;
 
-    @Autowired
-    public InventoryService(final VenueRepository venueRepository, final EventRepository eventRepository) {
+    public InventoryService( VenueRepository venueRepository,  EventRepository eventRepository,TransactionTemplate transactionTemplate) {
         this.venueRepository = venueRepository;
         this.eventRepository = eventRepository;
+        this.transactionTemplate = transactionTemplate;
     }
 
     public List<EventInventoryResponse> getAllEvents() {
@@ -63,15 +66,27 @@ public class InventoryService {
                 .ticketPrice(event.getPrice())
                 .build();
     }
-    @Transactional
+
     public void updateEventCapacity(Long eventId, Long ticketsBooked) {
-        final Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException("Event with id " + eventId + " not found"));
-        if (ticketsBooked > event.getLeftCapacity()) {
-            throw new IllegalArgumentException("Not enough tickets available for event " + eventId);
-        }
-        event.setLeftCapacity(event.getLeftCapacity() - ticketsBooked);
-        eventRepository.saveAndFlush(event);
-        log.info("Updated event capacity for eventId {}: new capacity is {}", eventId, event.getLeftCapacity());
+       for(int attempt = 1; attempt <= MAX_RETRIES;attempt++) {
+           try {
+                transactionTemplate.executeWithoutResult(status -> {
+                    final Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException("Event with id " + eventId + " not found"));
+                    if (ticketsBooked > event.getLeftCapacity()) {
+                        throw new IllegalArgumentException("Not enough tickets available for event " + eventId);
+                    }
+                    event.setLeftCapacity(event.getLeftCapacity() - ticketsBooked);
+                    eventRepository.saveAndFlush(event);
+                    log.info("Updated event capacity for eventId {}: new capacity is {}", eventId, event.getLeftCapacity());
+                });
+                return;
+           }catch (RuntimeException e) {
+                log.warn("Cannot update capacity ");
+                if(attempt==MAX_RETRIES) {
+                    throw e;
+                }
+           }
+       }
     }
     @Transactional
     public VenueInventoryResponse createVenue(Venue venue) {
