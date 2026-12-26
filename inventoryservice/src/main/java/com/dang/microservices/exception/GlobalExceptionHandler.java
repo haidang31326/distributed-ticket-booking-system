@@ -56,8 +56,8 @@ public class GlobalExceptionHandler {
         ErrorResponse err = new ErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST.value());
         return new ResponseEntity<>(err, HttpStatus.BAD_REQUEST);
     }
-    @ExceptionHandler({ ObjectOptimisticLockingFailureException.class,org.springframework.orm.ObjectOptimisticLockingFailureException.class})
-    public ResponseEntity<ErrorResponse> handleObjectOptimisticLockingFailureException(ObjectOptimisticLockingFailureException ex) {
+    @ExceptionHandler({ ObjectOptimisticLockingFailureException.class, org.springframework.orm.ObjectOptimisticLockingFailureException.class })
+    public ResponseEntity<ErrorResponse> handleObjectOptimisticLockingFailureException(RuntimeException ex) {
         ErrorResponse err = new ErrorResponse(
     "Concurrent update conflict, please try again",
                 HttpStatus.CONFLICT.value()
