@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -181,6 +183,76 @@ class OrderServiceTest {
         orderService.markOrderAsPaid(12L);
 
         verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void expireUnpaidOrders_restoresCapacityAndMarksOrdersExpired() {
+        Order expiredCandidate = Order.builder()
+                .id(20L)
+                .eventId(5L)
+                .ticketCount(2L)
+                .status("PENDING")
+                .build();
+        when(orderRepository.findByStatusAndPlacedAtBefore(eq("PENDING"), any(LocalDateTime.class)))
+                .thenReturn(List.of(expiredCandidate));
+
+        orderService.expireUnpaidOrders();
+
+        assertThat(expiredCandidate.getStatus()).isEqualTo("EXPIRED");
+        verify(inventoryServiceClient).restoreEventCapacity(5L, 2L);
+        verify(orderRepository).save(expiredCandidate);
+    }
+
+    @Test
+    void expireUnpaidOrders_continuesProcessingOtherOrdersWhenOneFails() {
+        Order order1 = Order.builder()
+                .id(21L)
+                .eventId(5L)
+                .ticketCount(1L)
+                .status("PENDING")
+                .build();
+        Order order2 = Order.builder()
+                .id(22L)
+                .eventId(6L)
+                .ticketCount(3L)
+                .status("PENDING")
+                .build();
+        when(orderRepository.findByStatusAndPlacedAtBefore(eq("PENDING"), any(LocalDateTime.class)))
+                .thenReturn(List.of(order1, order2));
+        when(inventoryServiceClient.restoreEventCapacity(5L, 1L))
+                .thenThrow(new RuntimeException("Inventory timeout"));
+        when(inventoryServiceClient.restoreEventCapacity(6L, 3L))
+                .thenReturn(ResponseEntity.ok().build());
+
+        orderService.expireUnpaidOrders();
+
+        assertThat(order1.getStatus()).isEqualTo("PENDING");
+        assertThat(order2.getStatus()).isEqualTo("EXPIRED");
+        verify(orderRepository, never()).save(order1);
+        verify(orderRepository).save(order2);
+    }
+
+    @Test
+    void cancelOrder_throwsWhenOrderAlreadyExpired() {
+        Order expiredOrder = Order.builder()
+                .id(30L)
+                .customerId(1L)
+                .eventId(2L)
+                .ticketCount(2L)
+                .status("EXPIRED")
+                .build();
+        Customer customer = Customer.builder()
+                .id(1L)
+                .email("customer@example.com")
+                .build();
+        when(orderRepository.findById(30L)).thenReturn(Optional.of(expiredOrder));
+        when(customerRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer));
+
+        assertThatThrownBy(() -> orderService.cancelOrder(30L, "customer@example.com"))
+                .isInstanceOf(IllegalStateException.class);
+
+        verify(inventoryServiceClient, never()).restoreEventCapacity(anyLong(), anyLong());
+        verify(orderRepository, never()).delete(any());
     }
 
     private BookingEvent bookingEvent() {

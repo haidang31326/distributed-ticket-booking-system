@@ -38,6 +38,18 @@ class PaymentControllerTest {
     }
 
     @Test
+    void createCheckoutSession_throwsWhenOrderExpired() {
+        Order expiredOrder = Order.builder()
+                .id(2L)
+                .status("EXPIRED")
+                .build();
+        when(orderService.getOrderByIdForUser(2L, "customer@example.com")).thenReturn(expiredOrder);
+
+        assertThatThrownBy(() -> paymentController.createCheckoutSession(2L, "customer@example.com"))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void handleStripeWebhook_returnsBadRequestWhenSignatureInvalid() {
         ResponseEntity<String> response = paymentController.handleStripeWebhook("{}", "invalid_sig");
 

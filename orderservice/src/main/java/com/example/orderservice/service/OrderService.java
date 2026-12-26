@@ -19,8 +19,10 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.annotation.RetryableTopic;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.retry.annotation.Backoff;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -108,7 +110,7 @@ public class OrderService {
         }
         Long eventId = order.getEventId();
         Long ticketCount = order.getTicketCount();
-        if ("PAID".equals(order.getStatus())) {
+        if (!"PENDING".equals(order.getStatus())) {
             throw new IllegalStateException("Cannot cancel a paid order");
         }
         // Restore inventory BEFORE deleting order so no MySQL lock is held across the HTTP call
@@ -147,5 +149,24 @@ public class OrderService {
     public void onDeadLetter(BookingEvent payload, @Header("kafka_receivedTopic") String topic) {
         log.error("DLT received from topic {}: failed to process BookingEvent {}", topic, payload);
     }
+    @Scheduled(fixedRate = 60000)
+    public void expireUnpaidOrders() {
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(15);
+        List<Order> listOrder = orderRepository.findByStatusAndPlacedAtBefore("PENDING",cutoff);
+        for(Order order:listOrder) {
+        try {
+            ResponseEntity<Void> res = inventoryServiceClient.restoreEventCapacity(order.getEventId(), order.getTicketCount());
+                    if(res.getStatusCode().is2xxSuccessful()) {
+                        order.setStatus("EXPIRED");
+                        orderRepository.save(order);
 
+                        log.info("Expired unpaid order {} and restored {} tickets for eventId {}",
+                                order.getId(), order.getTicketCount(), order.getEventId());
+                    }
+
+        }catch (Exception e) {
+            log.error("Failed to expire unpaid order {}", order.getId(), e);
+        }
+        }
+    }
 }

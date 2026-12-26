@@ -37,7 +37,7 @@ public class PaymentController {
             @PathVariable Long orderId,
             @RequestHeader("X-User-Email") String userEmail) {
         Order order = orderService.getOrderByIdForUser(orderId, userEmail);
-        if("PAID".equals(order.getStatus())) {
+        if(!"PENDING".equals(order.getStatus())) {
             throw new IllegalStateException("Order is already paid or invalid");
         }
         try {
